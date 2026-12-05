@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
-import app from './app.js';
+import app from './server.js';
 
-// vi.mock se aplica antes de los imports, así que app.js ya usa el ORM falso.
+// vi.mock se aplica antes de los imports, así que server.js ya usa el ORM falso.
 // Reemplazamos el ORM por uno falso para no necesitar la base de datos.
 // Solo existe el usuario 1 (cliente activo); cualquier otra búsqueda no encuentra nada.
 vi.mock('./config/orm.js', () => {
