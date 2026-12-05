@@ -3,9 +3,8 @@ import { listEventosRequest } from '../../eventos/services/eventoService';
 import type { Evento } from '../../eventos/services/eventoService';
 import { listCategoriasRequest } from '../../eventos/services/categoriaService';
 import type { Categoria } from '../../eventos/services/categoriaService';
-import { buscarServiciosPorCategoriaRequest } from '../services/servicioService';
-import type { Servicio } from '../services/servicioService';
-import ItemServicio from './ItemServicio';
+import ListaParaElegir from './ListaParaElegir';
+import ServiciosDeCategoria from './ServiciosDeCategoria';
 import { mensajeDeError } from '../../../shared/api';
 
 // Pantalla para buscar servicios eligiendo primero un evento y despues una categoria
@@ -14,10 +13,8 @@ export default function BuscarPorEvento({ token, onVolver }: { token: string; on
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [eventoElegido, setEventoElegido] = useState<Evento | null>(null);
   const [categoriaElegida, setCategoriaElegida] = useState<Categoria | null>(null);
-  const [servicios, setServicios] = useState<Servicio[]>([]);
   const [mensaje, setMensaje] = useState('');
 
-  // Apenas entro traigo los eventos y las categorias juntos
   useEffect(() => {
     async function traerDatos() {
       try {
@@ -37,26 +34,9 @@ export default function BuscarPorEvento({ token, onVolver }: { token: string; on
 
   function elegirEvento(evento: Evento) {
     setEventoElegido(evento);
-    // Limpio lo de antes asi no me quedan servicios del evento anterior
     setCategoriaElegida(null);
-    setServicios([]);
-    setMensaje('');
   }
 
-  async function elegirCategoria(categoria: Categoria) {
-    setCategoriaElegida(categoria);
-    setServicios([]);
-    setMensaje('');
-
-    try {
-      const datos = await buscarServiciosPorCategoriaRequest(categoria.id);
-      setServicios(datos);
-    } catch (error) {
-      setMensaje(mensajeDeError(error, 'No se pudieron buscar los servicios'));
-    }
-  }
-
-  // Me quedo solo con las categorias del evento que elegi
   const categoriasDelEvento = eventoElegido
     ? categorias.filter((categoria) => categoria.evento.id === eventoElegido.id)
     : [];
@@ -69,19 +49,13 @@ export default function BuscarPorEvento({ token, onVolver }: { token: string; on
       {mensaje !== '' && <p className="mensaje-error-cliente">{mensaje}</p>}
       {eventos.length === 0 && <p className="texto-ayuda-cliente">No hay eventos disponibles.</p>}
 
-      {/* Lista de eventos */}
-      <ul className="lista-cliente">
-        {eventos.map((evento) => (
-          <li key={evento.id} className="item-lista-cliente">
-            <span><b>{evento.nombre}</b></span>
-            <span className="botones-item-cliente">
-              <button onClick={() => elegirEvento(evento)}>Ver categorias</button>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <ListaParaElegir
+        items={eventos}
+        texto={(evento) => <b>{evento.nombre}</b>}
+        textoBoton="Ver categorias"
+        onElegir={elegirEvento}
+      />
 
-      {/* Categorias del evento que elegi */}
       {eventoElegido !== null && (
         <div>
           <h3>Categorias de {eventoElegido.nombre}</h3>
@@ -90,32 +64,17 @@ export default function BuscarPorEvento({ token, onVolver }: { token: string; on
             <p className="texto-ayuda-cliente">Este evento no tiene categorias.</p>
           )}
 
-          <ul className="lista-cliente">
-            {categoriasDelEvento.map((categoria) => (
-              <li key={categoria.id} className="item-lista-cliente">
-                <span><b>{categoria.nombre}</b></span>
-                <span className="botones-item-cliente">
-                  <button onClick={() => elegirCategoria(categoria)}>Ver servicios</button>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <ListaParaElegir
+            items={categoriasDelEvento}
+            texto={(categoria) => <b>{categoria.nombre}</b>}
+            textoBoton="Ver servicios"
+            onElegir={setCategoriaElegida}
+          />
         </div>
       )}
 
-      {/* Servicios de la categoria que elegi */}
       {categoriaElegida !== null && (
-        <div>
-          <h3>Servicios de {categoriaElegida.nombre}</h3>
-
-          {servicios.length === 0 && <p className="texto-ayuda-cliente">No hay servicios en esta categoria.</p>}
-
-          <ul className="lista-cliente lista-servicios-cliente">
-            {servicios.map((servicio) => (
-              <ItemServicio key={servicio.id} servicio={servicio} token={token} />
-            ))}
-          </ul>
-        </div>
+        <ServiciosDeCategoria key={categoriaElegida.id} categoria={categoriaElegida} token={token} />
       )}
     </div>
   );

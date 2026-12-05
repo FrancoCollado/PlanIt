@@ -11,10 +11,6 @@ export function useBusquedaServicios() {
   const [busquedaHecha, setBusquedaHecha] = useState(false);
   const [mensaje, setMensaje] = useState('');
 
-  function limpiarMensaje() {
-    setMensaje('');
-  }
-
   async function buscarServicios(e: React.FormEvent) {
     e.preventDefault();
     setMensaje('');
@@ -44,7 +40,6 @@ export function useBusquedaServicios() {
     servicios,
     busquedaHecha,
     mensaje,
-    limpiarMensaje,
     buscarServicios
   };
 }

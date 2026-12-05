@@ -1,16 +1,12 @@
-export type SeccionCliente = 'buscar' | 'eventos' | 'categorias' | 'tableros';
+import { NavLink } from 'react-router';
 
-interface MenuClienteProps {
-  onElegir: (seccion: SeccionCliente) => void;
-}
-
-export default function MenuCliente({ onElegir }: MenuClienteProps) {
+export default function MenuCliente() {
   return (
-    <div className="menu-cliente">
-      <button className="boton-menu-cliente" onClick={() => onElegir('buscar')}>Buscar servicio</button>
-      <button className="boton-menu-cliente" onClick={() => onElegir('eventos')}>Eventos</button>
-      <button className="boton-menu-cliente" onClick={() => onElegir('categorias')}>Categorias</button>
-      <button className="boton-menu-cliente" onClick={() => onElegir('tableros')}>Mis tableros</button>
-    </div>
+    <nav className="menu-cliente">
+      <NavLink className="boton-menu-cliente" to="/buscar">Buscar servicio</NavLink>
+      <NavLink className="boton-menu-cliente" to="/eventos">Eventos</NavLink>
+      <NavLink className="boton-menu-cliente" to="/categorias">Categorias</NavLink>
+      <NavLink className="boton-menu-cliente" to="/tableros">Mis tableros</NavLink>
+    </nav>
   );
 }

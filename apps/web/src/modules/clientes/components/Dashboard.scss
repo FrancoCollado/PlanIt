@@ -62,7 +62,12 @@ h2{
   cursor: pointer;
 }
 
-.boton-menu-cliente:hover {
+.boton-menu-cliente {
+  text-decoration: none;
+}
+
+.boton-menu-cliente:hover,
+.boton-menu-cliente.active {
   background-color: var(--color-primario-claro);
 }
 
