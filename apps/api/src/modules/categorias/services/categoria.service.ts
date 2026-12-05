@@ -53,7 +53,7 @@ export const createCategoria = async (data: CreateCategoriaDto): Promise<Categor
 export const updateCategoria = async (id: number, data: UpdateCategoriaDto): Promise<Categoria> => {
   const em = getOrm().em.fork();
 
-  const categoria = await em.findOne(Categoria, { id }, { populate: ['evento'] });
+  const categoria = await em.findOne(Categoria, { id });
 
   if (!categoria) throw categoriaNoEncontrada();
 

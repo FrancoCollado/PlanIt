@@ -72,8 +72,7 @@ h2{
   text-decoration: none;
 }
 
-.boton-menu:hover,
-.boton-menu.active {
+.boton-menu:hover {
   background-color: var(--color-primario-claro);
 }
 
@@ -111,11 +110,6 @@ h2{
   font-size: 19px;
   margin-top: 0;
   color: var(--color-primario-claro);
-}
-
-.boton-nuevo:disabled {
-  background-color: var(--color-deshabilitado);
-  cursor: not-allowed;
 }
 
 .boton-nuevo {

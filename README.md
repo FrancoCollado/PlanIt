@@ -53,12 +53,3 @@ Para frenarlo, volvé a esa terminal y apretá `Ctrl + C`.
 ## Documentación de la API
 
 Con la API levantada, la documentación (Swagger) está en http://localhost:4000/api/docs. El JSON de OpenAPI está en http://localhost:4000/api/docs.json.
-
-## Tests
-
-```bash
-npm test -w api
-npm test -w web
-```
-
-Los tests de la API no necesitan la base de datos.

@@ -172,7 +172,7 @@ export const updateServicio = async (
   const servicio = await em.findOne(Servicio, {
     id,
     usuario: usuarioId
-  }, { populate: ['categoria', 'usuario'] });
+  });
 
   if (!servicio) {
     throw servicioNoEncontrado();
@@ -246,7 +246,7 @@ export const aprobarServicio = async (
 ): Promise<Servicio> => {
   const em = getOrm().em.fork();
 
-  const servicio = await em.findOne(Servicio, { id }, { populate: ['categoria', 'usuario'] });
+  const servicio = await em.findOne(Servicio, { id });
 
   if (!servicio) {
     throw servicioNoEncontrado();
