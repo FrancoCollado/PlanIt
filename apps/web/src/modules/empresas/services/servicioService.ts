@@ -1,4 +1,4 @@
-import { headersConToken, requestJson, requestVoid } from '../../../shared/api';
+import { apiDelete, apiGet, apiPost, apiPut } from '../../../shared/api';
 
 export type EstadoServicio = 'borrador' | 'revision' | 'publicado';
 
@@ -23,65 +23,25 @@ export interface ServicioPayload {
   estado?: 'borrador' | 'revision';
 }
 
-type ListaServiciosResponse = { servicios: Servicio[] };
-type ServicioResponse = { servicio: Servicio };
-
 export const listServiciosRequest = async (usuarioId: number, token: string): Promise<Servicio[]> => {
-  const data = await requestJson<ListaServiciosResponse>(
-    `/api/servicios?usuarioId=${usuarioId}`,
-    'Error al obtener los servicios',
-    { headers: headersConToken(token) }
-  );
-
+  const data = await apiGet<{ servicios: Servicio[] }>(`/api/servicios?usuarioId=${usuarioId}`, token);
   return data.servicios;
 };
 
 export const createServicioRequest = async (usuarioId: number, payload: ServicioPayload, token: string): Promise<Servicio> => {
-  const data = await requestJson<ServicioResponse>(
-    '/api/servicios',
-    'Error al crear el servicio',
-    {
-      method: 'POST',
-      headers: headersConToken(token, true),
-      body: JSON.stringify({ ...payload, usuarioId })
-    }
-  );
-
+  const data = await apiPost<{ servicio: Servicio }>('/api/servicios', { ...payload, usuarioId }, token);
   return data.servicio;
 };
 
 export const updateServicioRequest = async (
   id: number,
   usuarioId: number,
-  payload: {
-    nombre?: string;
-    descripcion?: string;
-    imagen?: string;
-    categoriaId?: number;
-    estado?: 'borrador' | 'revision';
-  },
+  payload: Partial<ServicioPayload>,
   token: string
 ): Promise<Servicio> => {
-  const data = await requestJson<ServicioResponse>(
-    `/api/servicios/${id}`,
-    'Error al actualizar el servicio',
-    {
-      method: 'PUT',
-      headers: headersConToken(token, true),
-      body: JSON.stringify({ ...payload, usuarioId })
-    }
-  );
-
+  const data = await apiPut<{ servicio: Servicio }>(`/api/servicios/${id}`, { ...payload, usuarioId }, token);
   return data.servicio;
 };
 
-export const deleteServicioRequest = async (id: number, usuarioId: number, token: string): Promise<void> => {
-  await requestVoid(
-    `/api/servicios/${id}?usuarioId=${usuarioId}`,
-    'Error al eliminar el servicio',
-    {
-      method: 'DELETE',
-      headers: headersConToken(token)
-    }
-  );
-};
+export const deleteServicioRequest = (id: number, usuarioId: number, token: string) =>
+  apiDelete(`/api/servicios/${id}?usuarioId=${usuarioId}`, token);

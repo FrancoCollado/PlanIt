@@ -32,72 +32,52 @@ export function mensajeDesdeCuerpo(data: unknown, fallback: string): string {
   return fallback;
 }
 
-export function headersConToken(token: string, conJson = false): HeadersInit {
-  const headers: Record<string, string> = {
-    Authorization: `Bearer ${token}`
-  };
-
-  if (conJson) {
-    headers['Content-Type'] = 'application/json';
-  }
-
-  return headers;
-}
-
 async function leerCuerpo(response: Response): Promise<unknown> {
   const texto = await response.text();
-  if (texto.trim() === '') return null;
+  if (texto.trim() === '') return undefined;
 
   try {
     return JSON.parse(texto) as unknown;
   } catch {
-    return null;
+    return undefined;
   }
 }
 
-async function ejecutar(path: string, options?: RequestInit): Promise<Response> {
+type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+// Hace la petición al backend y devuelve el JSON de la respuesta.
+// Si el backend responde con error, tira un ApiError con el mensaje que mandó.
+async function request<T>(metodo: Metodo, path: string, token?: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+
+  let response: Response;
   try {
-    return await fetch(`${API_URL}${path}`, options);
+    response = await fetch(`${API_URL}${path}`, {
+      method: metodo,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
   } catch {
     throw new ApiError('No se pudo conectar con el servidor', 0);
-  }
-}
-
-export async function requestJson<T>(
-  path: string,
-  errorMessage: string,
-  options?: RequestInit
-): Promise<T> {
-  const response = await ejecutar(path, options);
-
-  if (response.status === 204) {
-    return undefined as T;
   }
 
   const data = await leerCuerpo(response);
 
   if (!response.ok) {
-    throw new ApiError(mensajeDesdeCuerpo(data, errorMessage), response.status);
-  }
-
-  if (data === null) {
-    throw new ApiError(errorMessage, response.status);
+    throw new ApiError(mensajeDesdeCuerpo(data, 'Ocurrió un error al comunicarse con el servidor'), response.status);
   }
 
   return data as T;
 }
 
-export async function requestVoid(
-  path: string,
-  errorMessage: string,
-  options?: RequestInit
-): Promise<void> {
-  const response = await ejecutar(path, options);
+export const apiGet = <T>(path: string, token?: string) => request<T>('GET', path, token);
 
-  if (response.ok) {
-    return;
-  }
+export const apiPost = <T = void>(path: string, body?: unknown, token?: string) => request<T>('POST', path, token, body);
 
-  const data = await leerCuerpo(response);
-  throw new ApiError(mensajeDesdeCuerpo(data, errorMessage), response.status);
-}
+export const apiPut = <T = void>(path: string, body: unknown, token: string) => request<T>('PUT', path, token, body);
+
+export const apiPatch = <T = void>(path: string, body: unknown, token: string) => request<T>('PATCH', path, token, body);
+
+export const apiDelete = (path: string, token: string) => request<void>('DELETE', path, token);

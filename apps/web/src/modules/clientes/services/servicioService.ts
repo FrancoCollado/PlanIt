@@ -1,4 +1,4 @@
-import { requestJson } from '../../../shared/api';
+import { apiGet } from '../../../shared/api';
 
 export interface Servicio {
   id: number;
@@ -26,41 +26,24 @@ export interface Empresa {
   telefono?: number;
 }
 
-type ListaEmpresasResponse = { empresas: Empresa[] };
 type ListaServiciosResponse = { servicios: Servicio[] };
 
 export const listEmpresasRequest = async (): Promise<Empresa[]> => {
-  const data = await requestJson<ListaEmpresasResponse>(
-    '/api/usuarios/empresas',
-    'Error al obtener las empresas'
-  );
-
+  const data = await apiGet<{ empresas: Empresa[] }>('/api/usuarios/empresas');
   return data.empresas;
 };
 
-export const buscarServiciosRequest = async (
-  nombre: string,
-  zona = '',
-  empresa = ''
-): Promise<Servicio[]> => {
+export const buscarServiciosRequest = async (nombre: string, zona = '', empresa = ''): Promise<Servicio[]> => {
   const params = new URLSearchParams();
   if (nombre.trim()) params.set('nombre', nombre.trim());
   if (zona.trim()) params.set('zona', zona.trim());
   if (empresa.trim()) params.set('empresa', empresa.trim());
 
-  const data = await requestJson<ListaServiciosResponse>(
-    `/api/servicios/buscar?${params.toString()}`,
-    'Error al buscar los servicios'
-  );
-
+  const data = await apiGet<ListaServiciosResponse>(`/api/servicios/buscar?${params.toString()}`);
   return data.servicios;
 };
 
 export const buscarServiciosPorCategoriaRequest = async (categoriaId: number): Promise<Servicio[]> => {
-  const data = await requestJson<ListaServiciosResponse>(
-    `/api/servicios/categoria/${categoriaId}`,
-    'Error al buscar los servicios por categoría'
-  );
-
+  const data = await apiGet<ListaServiciosResponse>(`/api/servicios/categoria/${categoriaId}`);
   return data.servicios;
 };

@@ -1,4 +1,4 @@
-import { ApiError, headersConToken, requestJson } from '../../../shared/api';
+import { ApiError, apiGet, apiPost } from '../../../shared/api';
 
 export interface MercadoPagoCheckoutResponse {
   preferenceId: string;
@@ -39,14 +39,10 @@ export const crearCheckoutPlanProRequest = async (
   usuarioId: number,
   token: string
 ): Promise<MercadoPagoCheckoutResponse> => {
-  const data = await requestJson<CheckoutBody>(
+  const data = await apiPost<CheckoutBody>(
     '/api/payment/plan-pro/preference',
-    'No se pudo iniciar el pago del plan Pro',
-    {
-      method: 'POST',
-      headers: headersConToken(token, true),
-      body: JSON.stringify({ usuarioId, origin: window.location.origin })
-    }
+    { usuarioId, origin: window.location.origin },
+    token
   );
 
   return validarCheckout(data);
@@ -57,25 +53,11 @@ export const confirmarPlanProRequest = async (
   paymentId: string,
   token: string
 ): Promise<'pro'> => {
-  await requestJson(
-    '/api/payment/plan-pro/confirmar',
-    'No se pudo confirmar el pago del plan Pro',
-    {
-      method: 'POST',
-      headers: headersConToken(token, true),
-      body: JSON.stringify({ usuarioId, paymentId })
-    }
-  );
-
+  await apiPost('/api/payment/plan-pro/confirmar', { usuarioId, paymentId }, token);
   return 'pro';
 };
 
 export const getUsuarioPlanRequest = async (usuarioId: number, token: string): Promise<'gratis' | 'pro'> => {
-  const data = await requestJson<UsuarioPlanResponse>(
-    `/api/usuarios/${usuarioId}`,
-    'Error al obtener el usuario',
-    { headers: headersConToken(token) }
-  );
-
+  const data = await apiGet<UsuarioPlanResponse>(`/api/usuarios/${usuarioId}`, token);
   return data.usuario.plan;
 };
