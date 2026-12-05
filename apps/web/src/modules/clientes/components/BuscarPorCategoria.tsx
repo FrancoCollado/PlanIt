@@ -15,9 +15,15 @@ export default function BuscarPorCategoria({ token, onVolver }: { token: string;
 
   // Apenas entro a la pantalla traigo las categorias
   useEffect(() => {
-    listCategoriasRequest(token)
-      .then(setCategorias)
-      .catch((error) => setMensaje(mensajeDeError(error, 'No se pudieron cargar las categorias')));
+    async function traerCategorias() {
+      try {
+        setCategorias(await listCategoriasRequest(token));
+      } catch (error) {
+        setMensaje(mensajeDeError(error, 'No se pudieron cargar las categorias'));
+      }
+    }
+
+    traerCategorias();
   }, [token]);
 
   // Cuando toco una categoria busco los servicios que tiene

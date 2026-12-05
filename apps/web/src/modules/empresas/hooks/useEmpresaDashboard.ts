@@ -136,20 +136,23 @@ export function useEmpresaDashboard(usuarioId: number | undefined, token: string
       return;
     }
 
-    confirmarPlanProRequest(usuarioId, paymentId, token)
-      .then(() => {
+    async function confirmarPago(idUsuario: number, idDelPago: string) {
+      try {
+        await confirmarPlanProRequest(idUsuario, idDelPago, token);
         setPlan('pro');
         setMensajePago({
           tipo: 'exito',
           mensaje: 'Listo! Tu cuenta ahora es Pro, ya podes subir todos los servicios que quieras.'
         });
-      })
-      .catch(() => {
+      } catch {
         setMensajePago({
           tipo: 'error',
           mensaje: 'Mercado Pago aprobo el pago pero no pudimos confirmarlo en el servidor.'
         });
-      });
+      }
+    }
+
+    confirmarPago(usuarioId, paymentId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usuarioId]);
 
