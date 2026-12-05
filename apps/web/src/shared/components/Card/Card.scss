@@ -1,5 +1,3 @@
-@use '../styles/variables' as vars;
-
 .card-container {
   width: 100%;
   box-sizing: border-box;
@@ -7,8 +5,8 @@
   display: flex;
   overflow: hidden;
 
-  background-color: vars.$color-blanco;
-  border: 1px solid vars.$color-borde;
+  background-color: var(--color-blanco);
+  border: var(--borde-suave);
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   font-family: sans-serif;
@@ -37,13 +35,13 @@
   .card-amount {
     font-size: 26px;
     font-weight: bold;
-    color: vars.$color-texto;
+    color: var(--color-texto);
   }
 
   .card-label {
     margin-top: 4px;
-    font-size: 14px;
-    color: vars.$color-texto-secundario;
+    font-size: var(--texto-chico);
+    color: var(--color-texto-secundario);
   }
 
   .card-icon {
@@ -56,7 +54,7 @@
     align-items: center;
     justify-content: center;
 
-    color: vars.$color-blanco;
+    color: var(--color-blanco);
     border-radius: 50%;
     flex-shrink: 0;
   }
