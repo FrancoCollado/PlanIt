@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import {
   createCategoriaRequest,
   getCategoriaRequest,
@@ -16,18 +15,17 @@ type FormCategoria = {
 
 const categoriaVacia: FormCategoria = { nombre: '', descripcion: '', eventoId: 0 };
 
-export default function FormularioCategoria({ token }: { token: string }) {
-  const cargarEventos = useCallback(() => listEventosRequest(token), [token]);
-  const eventos = useListado(cargarEventos, 'No se pudieron cargar los eventos');
+async function cargarCategoria(id: number, token: string): Promise<FormCategoria> {
+  const categoria = await getCategoriaRequest(id, token);
+  return {
+    nombre: categoria.nombre,
+    descripcion: categoria.descripcion ?? '',
+    eventoId: categoria.evento.id
+  };
+}
 
-  const cargar = useCallback(async (id: number): Promise<FormCategoria> => {
-    const categoria = await getCategoriaRequest(id, token);
-    return {
-      nombre: categoria.nombre,
-      descripcion: categoria.descripcion ?? '',
-      eventoId: categoria.evento.id
-    };
-  }, [token]);
+export default function FormularioCategoria({ token }: { token: string }) {
+  const eventos = useListado(listEventosRequest, token, 'No se pudieron cargar los eventos');
 
   async function guardar(form: FormCategoria, id?: number) {
     if (!form.eventoId) {
@@ -36,12 +34,8 @@ export default function FormularioCategoria({ token }: { token: string }) {
     return id ? updateCategoriaRequest(id, form, token) : createCategoriaRequest(form, token);
   }
 
-  const { form, setForm, mensaje, editando, enviar, cancelar } = useFormularioEdicion({
-    vacio: categoriaVacia,
-    cargar,
-    guardar,
-    volverA: '/categorias'
-  });
+  const { form, setForm, mensaje, editando, enviar, cancelar } =
+    useFormularioEdicion(categoriaVacia, cargarCategoria, guardar, token, '/categorias');
 
   const error = mensaje || eventos.mensaje;
 

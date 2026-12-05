@@ -23,6 +23,17 @@ export default function BuscarPorCategoria({ token, onVolver }: { token: string;
     traerCategorias();
   }, [token]);
 
+  function elegirCategoria(id: number) {
+    setCategoriaElegida(categorias.find((categoria) => categoria.id === id) ?? null);
+  }
+
+  // Para cada categoria muestro tambien a que evento pertenece
+  const itemsCategorias = categorias.map((categoria) => ({
+    id: categoria.id,
+    nombre: categoria.nombre,
+    detalle: 'evento: ' + categoria.evento.nombre
+  }));
+
   return (
     <div className="caja-cliente">
       <h2 className="subtitulo-cliente">Buscar por categoria</h2>
@@ -32,10 +43,9 @@ export default function BuscarPorCategoria({ token, onVolver }: { token: string;
       {categorias.length === 0 && <p className="texto-ayuda-cliente">No hay categorias disponibles.</p>}
 
       <ListaParaElegir
-        items={categorias}
-        texto={(categoria) => <><b>{categoria.nombre}</b> - evento: {categoria.evento.nombre}</>}
+        items={itemsCategorias}
         textoBoton="Ver servicios"
-        onElegir={setCategoriaElegida}
+        onElegir={elegirCategoria}
       />
 
       {categoriaElegida !== null && (

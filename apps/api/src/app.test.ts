@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
+import app from './app.js';
 
+// vi.mock se aplica antes de los imports, así que app.js ya usa el ORM falso.
 // Reemplazamos el ORM por uno falso para no necesitar la base de datos.
 // Solo existe el usuario 1 (cliente activo); cualquier otra búsqueda no encuentra nada.
 vi.mock('./config/orm.js', () => {
@@ -15,8 +17,6 @@ vi.mock('./config/orm.js', () => {
     getOrm: () => ({ em: { fork: () => em } })
   };
 });
-
-const { default: app } = await import('./app.js');
 
 const tokenDe = (id: number, rol: string) =>
   jwt.sign({ rol }, process.env.JWT_SECRET!, { subject: String(id) });

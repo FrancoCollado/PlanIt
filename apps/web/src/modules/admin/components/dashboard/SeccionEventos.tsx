@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { deleteEventoRequest, listEventosRequest } from '../../../eventos/services/eventoService';
 import type { Evento } from '../../../eventos/services/eventoService';
@@ -7,8 +6,7 @@ import ListaEventos from './ListaEventos';
 
 export default function SeccionEventos({ token }: { token: string }) {
   const navigate = useNavigate();
-  const cargar = useCallback(() => listEventosRequest(token), [token]);
-  const eventos = useListado(cargar, 'No se pudieron cargar los eventos');
+  const eventos = useListado(listEventosRequest, token, 'No se pudieron cargar los eventos');
 
   function borrar(evento: Evento) {
     eventos.ejecutar(

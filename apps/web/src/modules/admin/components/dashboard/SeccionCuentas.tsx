@@ -1,17 +1,15 @@
-import { useCallback } from 'react';
 import { listUsuariosRequest, setUsuarioActivoRequest } from '../../services/usuarioService';
 import type { Usuario } from '../../services/usuarioService';
 import { useListado } from '../../../../shared/hooks/useListado';
 
+async function cargarCuentas(token: string): Promise<Usuario[]> {
+  const empresas = await listUsuariosRequest('empresa', token);
+  const clientes = await listUsuariosRequest('cliente', token);
+  return [...empresas, ...clientes];
+}
+
 export default function SeccionCuentas({ token }: { token: string }) {
-  const cargar = useCallback(async () => {
-    const [empresas, clientes] = await Promise.all([
-      listUsuariosRequest('empresa', token),
-      listUsuariosRequest('cliente', token)
-    ]);
-    return [...empresas, ...clientes];
-  }, [token]);
-  const cuentas = useListado(cargar, 'No se pudieron cargar las cuentas');
+  const cuentas = useListado(cargarCuentas, token, 'No se pudieron cargar las cuentas');
 
   function cambiarEstado(cuenta: Usuario) {
     cuentas.ejecutar(

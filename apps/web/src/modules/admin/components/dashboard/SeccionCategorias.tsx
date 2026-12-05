@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { deleteCategoriaRequest, listCategoriasRequest } from '../../../eventos/services/categoriaService';
 import type { Categoria } from '../../../eventos/services/categoriaService';
@@ -8,10 +7,8 @@ import ListaCategorias from './ListaCategorias';
 
 export default function SeccionCategorias({ token }: { token: string }) {
   const navigate = useNavigate();
-  const cargarCategorias = useCallback(() => listCategoriasRequest(token), [token]);
-  const cargarEventos = useCallback(() => listEventosRequest(token), [token]);
-  const categorias = useListado(cargarCategorias, 'No se pudieron cargar las categorias');
-  const eventos = useListado(cargarEventos, 'No se pudieron cargar los eventos');
+  const categorias = useListado(listCategoriasRequest, token, 'No se pudieron cargar las categorias');
+  const eventos = useListado(listEventosRequest, token, 'No se pudieron cargar los eventos');
 
   const hayEventos = eventos.items.length > 0;
   const mensaje = categorias.mensaje || eventos.mensaje;

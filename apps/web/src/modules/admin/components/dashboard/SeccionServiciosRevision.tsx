@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import {
   aprobarServicioRequest,
   denegarServicioRequest,
@@ -8,8 +7,7 @@ import type { ServicioRevision } from '../../services/servicioAdminService';
 import { useListado } from '../../../../shared/hooks/useListado';
 
 export default function SeccionServiciosRevision({ token }: { token: string }) {
-  const cargar = useCallback(() => listServiciosRevisionRequest(token), [token]);
-  const servicios = useListado(cargar, 'No se pudieron cargar los servicios en revision');
+  const servicios = useListado(listServiciosRevisionRequest, token, 'No se pudieron cargar los servicios en revision');
 
   function aprobar(servicio: ServicioRevision) {
     servicios.ejecutar(

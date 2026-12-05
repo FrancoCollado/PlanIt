@@ -32,9 +32,13 @@ export default function BuscarPorEvento({ token, onVolver }: { token: string; on
     traerDatos();
   }, [token]);
 
-  function elegirEvento(evento: Evento) {
-    setEventoElegido(evento);
+  function elegirEvento(id: number) {
+    setEventoElegido(eventos.find((evento) => evento.id === id) ?? null);
     setCategoriaElegida(null);
+  }
+
+  function elegirCategoria(id: number) {
+    setCategoriaElegida(categorias.find((categoria) => categoria.id === id) ?? null);
   }
 
   const categoriasDelEvento = eventoElegido
@@ -51,7 +55,6 @@ export default function BuscarPorEvento({ token, onVolver }: { token: string; on
 
       <ListaParaElegir
         items={eventos}
-        texto={(evento) => <b>{evento.nombre}</b>}
         textoBoton="Ver categorias"
         onElegir={elegirEvento}
       />
@@ -66,9 +69,8 @@ export default function BuscarPorEvento({ token, onVolver }: { token: string; on
 
           <ListaParaElegir
             items={categoriasDelEvento}
-            texto={(categoria) => <b>{categoria.nombre}</b>}
             textoBoton="Ver servicios"
-            onElegir={setCategoriaElegida}
+            onElegir={elegirCategoria}
           />
         </div>
       )}

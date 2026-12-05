@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { createEventoRequest, getEventoRequest, updateEventoRequest } from '../../../eventos/services/eventoService';
 import { useFormularioEdicion } from '../../../../shared/hooks/useFormularioEdicion';
 import { formatearTitulo } from '../../../../shared/formatters';
@@ -12,28 +11,24 @@ type FormEvento = {
 
 const eventoVacio: FormEvento = { nombre: '', descripcion: '', imagen: '', draft: true };
 
-export default function FormularioEvento({ token }: { token: string }) {
-  const cargar = useCallback(async (id: number): Promise<FormEvento> => {
-    const evento = await getEventoRequest(id, token);
-    return {
-      nombre: evento.nombre,
-      descripcion: evento.descripcion ?? '',
-      imagen: evento.imagen ?? '',
-      draft: evento.draft
-    };
-  }, [token]);
+async function cargarEvento(id: number, token: string): Promise<FormEvento> {
+  const evento = await getEventoRequest(id, token);
+  return {
+    nombre: evento.nombre,
+    descripcion: evento.descripcion ?? '',
+    imagen: evento.imagen ?? '',
+    draft: evento.draft
+  };
+}
 
+export default function FormularioEvento({ token }: { token: string }) {
   function guardar(form: FormEvento, id?: number) {
     const datos = { ...form, nombre: formatearTitulo(form.nombre) };
     return id ? updateEventoRequest(id, datos, token) : createEventoRequest(datos, token);
   }
 
-  const { form, setForm, mensaje, editando, enviar, cancelar } = useFormularioEdicion({
-    vacio: eventoVacio,
-    cargar,
-    guardar,
-    volverA: '/eventos'
-  });
+  const { form, setForm, mensaje, editando, enviar, cancelar } =
+    useFormularioEdicion(eventoVacio, cargarEvento, guardar, token, '/eventos');
 
   return (
     <div className="caja">
