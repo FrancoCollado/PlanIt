@@ -14,7 +14,7 @@ import servicioRoutes from './modules/servicios/routes/servicio.routes.js';
 import tableroRoutes from './modules/tableros/routes/tablero.routes.js';
 import paymentRoutes from './modules/payment/routes/payment.routes.js';
 
-import { apiErrorHandler, respondWithError } from './shared/api-error.js';
+import { ApiError, apiErrorHandler } from './shared/api-error.js';
 
 const nombreArchivoActual = fileURLToPath(import.meta.url);
 const carpetaActual = path.dirname(nombreArchivoActual);
@@ -67,8 +67,8 @@ app.use('/api/servicios', servicioRoutes);
 app.use('/api/tableros', tableroRoutes);
 app.use('/api/payment', paymentRoutes);
 
-app.use('/api', (_req, res) => {
-  respondWithError(res, 404, 'NOT_FOUND', 'Ruta de API no encontrada');
+app.use('/api', () => {
+  throw new ApiError(404, 'NOT_FOUND', 'Ruta de API no encontrada');
 });
 
 app.use(apiErrorHandler);

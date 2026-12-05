@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 
 import { getOrm } from '../../../config/orm.js';
 import { User } from '../../../entities/usuario.js';
+import { ApiError } from '../../../shared/api-error.js';
 
 // Coste de bcrypt: cada +1 duplica el tiempo de cálculo, encareciendo la fuerza bruta.
 const SALT_ROUNDS = 10;
@@ -13,7 +14,7 @@ export const hashPassword = (password: string): Promise<string> => bcrypt.hash(p
 export const findUserByCredentials = async (
   email: string,
   password: string
-): Promise<User | null> => {
+): Promise<User> => {
 
   const em = getOrm().em.fork();
 
@@ -23,7 +24,15 @@ export const findUserByCredentials = async (
   // respuesta no revele qué emails están registrados.
   const matches = await bcrypt.compare(password, user?.password ?? '');
 
-  return user && matches ? user : null;
+  if (!user || !matches) {
+    throw new ApiError(401, 'UNAUTHENTICATED', 'Credenciales inválidas');
+  }
+
+  if (!user.activo) {
+    throw new ApiError(403, 'FORBIDDEN', 'Tu cuenta fue suspendida por un administrador. Contactá a soporte para más información.');
+  }
+
+  return user;
 };
 
 

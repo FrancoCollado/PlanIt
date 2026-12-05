@@ -5,6 +5,8 @@ import { User } from '../../../entities/usuario.js';
 import type { CreateServicioDto, UpdateServicioDto } from '../dtos/servicio.dto.js';
 import { ApiError } from '../../../shared/api-error.js';
 
+const servicioNoEncontrado = () => new ApiError(404, 'NOT_FOUND', 'Servicio no encontrado');
+
 
 // Lista los servicios de una empresa
 
@@ -164,16 +166,16 @@ export const updateServicio = async (
   id: number,
   usuarioId: number,
   data: UpdateServicioDto
-): Promise<Servicio | null> => {
+): Promise<Servicio> => {
   const em = getOrm().em.fork();
 
   const servicio = await em.findOne(Servicio, {
     id,
     usuario: usuarioId
-  });
+  }, { populate: ['categoria', 'usuario'] });
 
   if (!servicio) {
-    return null;
+    throw servicioNoEncontrado();
   }
 
   if (data.nombre !== undefined) {
@@ -221,7 +223,7 @@ export const updateServicio = async (
 export const deleteServicio = async (
   id: number,
   usuarioId: number
-): Promise<boolean> => {
+): Promise<void> => {
   const em = getOrm().em.fork();
 
   const servicio = await em.findOne(Servicio, {
@@ -230,12 +232,10 @@ export const deleteServicio = async (
   });
 
   if (!servicio) {
-    return false;
+    throw servicioNoEncontrado();
   }
 
   await em.remove(servicio).flush();
-
-  return true;
 };
 
 
@@ -243,13 +243,13 @@ export const deleteServicio = async (
 
 export const aprobarServicio = async (
   id: number
-): Promise<Servicio | null> => {
+): Promise<Servicio> => {
   const em = getOrm().em.fork();
 
-  const servicio = await em.findOne(Servicio, { id });
+  const servicio = await em.findOne(Servicio, { id }, { populate: ['categoria', 'usuario'] });
 
   if (!servicio) {
-    return null;
+    throw servicioNoEncontrado();
   }
 
   servicio.estado = 'publicado';
@@ -263,16 +263,14 @@ export const aprobarServicio = async (
 
 export const denegarServicio = async (
   id: number
-): Promise<boolean> => {
+): Promise<void> => {
   const em = getOrm().em.fork();
 
   const servicio = await em.findOne(Servicio, { id });
 
   if (!servicio) {
-    return false;
+    throw servicioNoEncontrado();
   }
 
   await em.remove(servicio).flush();
-
-  return true;
 };

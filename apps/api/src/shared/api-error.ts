@@ -73,32 +73,9 @@ const getRequestError = (error: unknown): ApiError | undefined => {
   return undefined;
 };
 
-export const sendApiError = (res: Response, error: unknown, fallbackMessage?: string) => {
-  const apiError = getRequestError(error) ?? new ApiError(
-    500,
-    'INTERNAL_SERVER_ERROR',
-    fallbackMessage ?? 'Error interno del servidor'
-  );
-
-  if (apiError.status >= 500) {
-    console.error('Error no controlado en la API:', error);
-  }
-
-  return res.status(apiError.status).json({
-    error: apiError.message,
-    code: apiError.code,
-    ...(apiError.details === undefined ? {} : { details: apiError.details })
-  });
-};
-
-export const respondWithError = (
-  res: Response,
-  status: number,
-  code: ApiErrorCode,
-  message: string,
-  details?: unknown
-) => sendApiError(res, new ApiError(status, code, message, details));
-
+// Middleware central de errores: es el único lugar que arma la respuesta de error.
+// Los services y middlewares lanzan un ApiError y Express 5 lo trae hasta acá,
+// incluso desde handlers async.
 export const apiErrorHandler = (
   error: unknown,
   _req: Request,
@@ -110,5 +87,15 @@ export const apiErrorHandler = (
     return;
   }
 
-  sendApiError(res, error);
+  const apiError = getRequestError(error) ?? new ApiError(500, 'INTERNAL_SERVER_ERROR', 'Error interno del servidor');
+
+  if (apiError.status >= 500) {
+    console.error('Error no controlado en la API:', error);
+  }
+
+  res.status(apiError.status).json({
+    error: apiError.message,
+    code: apiError.code,
+    ...(apiError.details === undefined ? {} : { details: apiError.details })
+  });
 };

@@ -1,5 +1,8 @@
 import { getOrm } from '../../../config/orm.js';
 import { User } from '../../../entities/usuario.js';
+import { ApiError } from '../../../shared/api-error.js';
+
+const usuarioNoEncontrado = () => new ApiError(404, 'NOT_FOUND', 'Usuario no encontrado');
 
 export const listUsuariosByRol = async (rol?: string): Promise<User[]> => {
   const em = getOrm().em.fork();
@@ -15,12 +18,12 @@ export const listEmpresasActivas = async (): Promise<User[]> => {
   return em.find(User, { rol: 'empresa', activo: true }, { orderBy: { nombre: 'ASC' } });
 };
 
-export const setUsuarioActivo = async (id: number, activo: boolean): Promise<User | null> => {
+export const setUsuarioActivo = async (id: number, activo: boolean): Promise<User> => {
   const em = getOrm().em.fork();
 
   const usuario = await em.findOne(User, { id });
 
-  if (!usuario) return null;
+  if (!usuario) throw usuarioNoEncontrado();
 
   usuario.activo = activo;
   await em.flush();
@@ -29,19 +32,23 @@ export const setUsuarioActivo = async (id: number, activo: boolean): Promise<Use
 };
 
 // Trae un usuario por id, lo usamos para que la empresa vea su propio perfil (y su plan)
-export const getUsuarioById = async (id: number): Promise<User | null> => {
-  const em = getOrm().em.fork();
-
-  return em.findOne(User, { id });
-};
-
-// Cambia el plan de la empresa. Lo llamamos cuando Mercado Pago confirma el pago del plan Pro.
-export const setUsuarioPlan = async (id: number, plan: 'gratis' | 'pro'): Promise<User | null> => {
+export const getUsuarioById = async (id: number): Promise<User> => {
   const em = getOrm().em.fork();
 
   const usuario = await em.findOne(User, { id });
 
-  if (!usuario) return null;
+  if (!usuario) throw usuarioNoEncontrado();
+
+  return usuario;
+};
+
+// Cambia el plan de la empresa. Lo llamamos cuando Mercado Pago confirma el pago del plan Pro.
+export const setUsuarioPlan = async (id: number, plan: 'gratis' | 'pro'): Promise<User> => {
+  const em = getOrm().em.fork();
+
+  const usuario = await em.findOne(User, { id });
+
+  if (!usuario) throw usuarioNoEncontrado();
 
   usuario.plan = plan;
   await em.flush();

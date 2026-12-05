@@ -1,9 +1,10 @@
-export class MercadoPagoIntegrationError extends Error {
-  constructor(
-    message: string,
-    public readonly status: 502 | 503
-  ) {
-    super(message);
+import { ApiError } from '../../shared/api-error.js';
+
+// Error de la integración con Mercado Pago: es un ApiError más, así que
+// lo responde el middleware central de errores como cualquier otro.
+export class MercadoPagoIntegrationError extends ApiError {
+  constructor(message: string, status: 502 | 503) {
+    super(status, status === 503 ? 'SERVICE_UNAVAILABLE' : 'BAD_GATEWAY', message);
     this.name = 'MercadoPagoIntegrationError';
   }
 }

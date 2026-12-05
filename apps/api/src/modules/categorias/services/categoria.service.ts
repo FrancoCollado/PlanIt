@@ -14,10 +14,19 @@ export const listCategorias = async (includeDraftEvents = false): Promise<Catego
   );
 };
 
-export const getCategoriaById = async (id: number): Promise<Categoria | null> => {
+const categoriaNoEncontrada = () => new ApiError(404, 'NOT_FOUND', 'Categoría no encontrada');
+
+// Las categorías de eventos en borrador solo las puede ver el administrador
+export const getCategoriaById = async (id: number, includeDraftEvents = false): Promise<Categoria> => {
   const em = getOrm().em.fork();
 
-  return em.findOne(Categoria, { id }, { populate: ['evento'] });
+  const categoria = await em.findOne(Categoria, { id }, { populate: ['evento'] });
+
+  if (!categoria || (categoria.evento.draft && !includeDraftEvents)) {
+    throw categoriaNoEncontrada();
+  }
+
+  return categoria;
 };
 
 export const createCategoria = async (data: CreateCategoriaDto): Promise<Categoria> => {
@@ -41,12 +50,12 @@ export const createCategoria = async (data: CreateCategoriaDto): Promise<Categor
   return categoria;
 };
 
-export const updateCategoria = async (id: number, data: UpdateCategoriaDto): Promise<Categoria | null> => {
+export const updateCategoria = async (id: number, data: UpdateCategoriaDto): Promise<Categoria> => {
   const em = getOrm().em.fork();
 
-  const categoria = await em.findOne(Categoria, { id });
+  const categoria = await em.findOne(Categoria, { id }, { populate: ['evento'] });
 
-  if (!categoria) return null;
+  if (!categoria) throw categoriaNoEncontrada();
 
   if (data.nombre !== undefined) categoria.nombre = data.nombre;
   if (data.descripcion !== undefined) categoria.descripcion = data.descripcion;
@@ -66,14 +75,12 @@ export const updateCategoria = async (id: number, data: UpdateCategoriaDto): Pro
   return categoria;
 };
 
-export const deleteCategoria = async (id: number): Promise<boolean> => {
+export const deleteCategoria = async (id: number): Promise<void> => {
   const em = getOrm().em.fork();
 
   const categoria = await em.findOne(Categoria, { id });
 
-  if (!categoria) return false;
+  if (!categoria) throw categoriaNoEncontrada();
 
   await em.remove(categoria).flush();
-
-  return true;
 };

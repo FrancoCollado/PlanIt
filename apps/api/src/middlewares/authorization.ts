@@ -1,8 +1,8 @@
-import type { Request, Response, NextFunction, RequestHandler } from 'express';
+import type { Request, RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
 import { getOrm } from '../config/orm.js';
 import { User } from '../entities/usuario.js';
-import { respondWithError } from '../shared/api-error.js';
+import { ApiError } from '../shared/api-error.js';
 
 export type AccessRole = User['rol'];
 
@@ -20,7 +20,9 @@ function guardarAuth(req: Request, auth: Auth) {
 
 const accessRoles: AccessRole[] = ['cliente', 'empresa', 'administrador'];
 
-export const authenticate: RequestHandler = (req, res, next) => {
+const sesionInvalida = () => new ApiError(401, 'UNAUTHENTICATED', 'La sesión no es válida');
+
+export const authenticate: RequestHandler = (req, _res, next) => {
   const authHeader = req.headers.authorization;
   let token: string | undefined;
 
@@ -28,100 +30,73 @@ export const authenticate: RequestHandler = (req, res, next) => {
     token = authHeader.slice(7).trim();
   }
 
-  const secret = process.env.JWT_SECRET;
-
   if (!token) {
-    respondWithError(res, 401, 'UNAUTHENTICATED', 'Iniciá sesión para acceder a este recurso');
-    return;
+    throw new ApiError(401, 'UNAUTHENTICATED', 'Iniciá sesión para acceder a este recurso');
   }
+
+  const secret = process.env.JWT_SECRET;
   if (!secret) {
-    next(new Error('JWT_SECRET no está configurado'));
-    return;
+    throw new Error('JWT_SECRET no está configurado');
   }
 
+  let payload: string | jwt.JwtPayload;
   try {
-    const payload = jwt.verify(token, secret);
-
-    // El token viene mal formado (no es el objeto que esperamos)
-    if (typeof payload === 'string') {
-      respondWithError(res, 401, 'UNAUTHENTICATED', 'La sesión no es válida');
-      return;
-    }
-
-    // El id de usuario tiene que ser un número entero positivo
-    const idComoTexto = payload.sub;
-    if (typeof idComoTexto !== 'string' || !/^\d+$/.test(idComoTexto)) {
-      respondWithError(res, 401, 'UNAUTHENTICATED', 'La sesión no es válida');
-      return;
-    }
-
-    const idUsuario = Number(idComoTexto);
-    if (!Number.isSafeInteger(idUsuario) || idUsuario <= 0) {
-      respondWithError(res, 401, 'UNAUTHENTICATED', 'La sesión no es válida');
-      return;
-    }
-
-    // El rol que viene en el token tiene que ser uno de los roles válidos
-    const rolDelToken = payload.rol as AccessRole;
-    if (!accessRoles.includes(rolDelToken)) {
-      respondWithError(res, 401, 'UNAUTHENTICATED', 'La sesión no es válida');
-      return;
-    }
-
-    guardarAuth(req, {
-      userId: idUsuario,
-      role: rolDelToken
-    });
-    next();
+    payload = jwt.verify(token, secret);
   } catch {
-    respondWithError(res, 401, 'UNAUTHENTICATED', 'La sesión expiró o no es válida');
+    throw new ApiError(401, 'UNAUTHENTICATED', 'La sesión expiró o no es válida');
   }
+
+  // El token viene mal formado (no es el objeto que esperamos)
+  if (typeof payload === 'string') throw sesionInvalida();
+
+  // El id de usuario tiene que ser un número entero positivo
+  const idComoTexto = payload.sub;
+  if (typeof idComoTexto !== 'string' || !/^\d+$/.test(idComoTexto)) throw sesionInvalida();
+
+  const idUsuario = Number(idComoTexto);
+  if (!Number.isSafeInteger(idUsuario) || idUsuario <= 0) throw sesionInvalida();
+
+  // El rol que viene en el token tiene que ser uno de los roles válidos
+  const rolDelToken = payload.rol as AccessRole;
+  if (!accessRoles.includes(rolDelToken)) throw sesionInvalida();
+
+  guardarAuth(req, { userId: idUsuario, role: rolDelToken });
+  next();
 };
 
 // Devuelve un middleware que solo deja pasar a los roles indicados.
 // Por ejemplo: requireRoles('administrador') o requireRoles('cliente', 'empresa')
 export function requireRoles(...allowedRoles: AccessRole[]): RequestHandler {
-  function verificarRol(req: Request, res: Response, next: NextFunction) {
+  return (req, _res, next) => {
     const auth = obtenerAuth(req);
     if (!auth) {
-      respondWithError(res, 401, 'UNAUTHENTICATED', 'Iniciá sesión para acceder a este recurso');
-      return;
+      throw new ApiError(401, 'UNAUTHENTICATED', 'Iniciá sesión para acceder a este recurso');
     }
     if (!allowedRoles.includes(auth.role)) {
-      respondWithError(res, 403, 'FORBIDDEN', 'No tenés permisos para realizar esta operación');
-      return;
+      throw new ApiError(403, 'FORBIDDEN', 'No tenés permisos para realizar esta operación');
     }
     next();
-  }
-
-  return verificarRol;
+  };
 }
 
-export const requireOwnUserId: RequestHandler = (req, res, next) => {
+export const requireOwnUserId: RequestHandler = (req, _res, next) => {
   const suppliedId = req.query.usuarioId ?? req.body?.usuarioId;
   const userId = Number(suppliedId);
 
   if (!suppliedId || !Number.isSafeInteger(userId) || userId <= 0) {
-    respondWithError(res, 400, 'VALIDATION_ERROR', 'El usuario indicado debe ser un ID entero positivo');
-    return;
+    throw new ApiError(400, 'VALIDATION_ERROR', 'El usuario indicado debe ser un ID entero positivo');
   }
   if (userId !== obtenerAuth(req)?.userId) {
-    respondWithError(res, 403, 'FORBIDDEN', 'No podés acceder a los datos de otro usuario');
-    return;
+    throw new ApiError(403, 'FORBIDDEN', 'No podés acceder a los datos de otro usuario');
   }
   next();
 };
 
-export const ensureActiveUser: RequestHandler = async (req, res, next) => {
-  try {
-    const auth = obtenerAuth(req);
-    const user = await getOrm().em.fork().findOne(User, { id: auth?.userId });
-    if (!user || !user.activo || user.rol !== auth?.role) {
-      respondWithError(res, 403, 'FORBIDDEN', 'La cuenta está inactiva o sus permisos cambiaron');
-      return;
-    }
-    next();
-  } catch (error) {
-    next(error);
+export const ensureActiveUser: RequestHandler = async (req, _res, next) => {
+  const auth = obtenerAuth(req);
+  const user = await getOrm().em.fork().findOne(User, { id: auth?.userId });
+  if (!user || !user.activo || user.rol !== auth?.role) {
+    throw new ApiError(403, 'FORBIDDEN', 'La cuenta está inactiva o sus permisos cambiaron');
   }
+  next();
 };

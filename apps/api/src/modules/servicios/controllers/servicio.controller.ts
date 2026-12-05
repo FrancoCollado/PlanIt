@@ -16,7 +16,6 @@ import type {
   CreateServicioDto,
   UpdateServicioDto
 } from '../dtos/servicio.dto.js';
-import { respondWithError, sendApiError } from '../../../shared/api-error.js';
 
 
 const serializeServicio = (servicio: {
@@ -57,222 +56,81 @@ const serializeServicio = (servicio: {
 });
 
 
-export const getServicios = async (
-  req: Request,
-  res: Response
-) => {
-  const usuarioId = Number(req.query.usuarioId);
-
-  try {
-    const servicios = await listServiciosByUsuario(usuarioId);
-
-    res.json({
-      servicios: servicios.map(serializeServicio)
-    });
-  } catch (error) {
-    sendApiError(res, error, 'Error al obtener los servicios');
-  }
+export const getServicios = async (req: Request, res: Response) => {
+  const servicios = await listServiciosByUsuario(Number(req.query.usuarioId));
+  res.json({ servicios: servicios.map(serializeServicio) });
 };
 
-
-export const buscarServicios = async (
-  req: Request,
-  res: Response
-) => {
+export const buscarServicios = async (req: Request, res: Response) => {
   const nombre = String(req.query.nombre ?? '').trim();
   const zona = String(req.query.zona ?? '').trim();
   const empresa = String(req.query.empresa ?? '').trim();
 
-  try {
-    const servicios = await buscarServiciosPorNombre(nombre, zona, empresa);
-
-    res.json({
-      servicios: servicios.map(serializeServicio)
-    });
-  } catch (error) {
-    sendApiError(res, error, 'Error al buscar los servicios');
-  }
+  const servicios = await buscarServiciosPorNombre(nombre, zona, empresa);
+  res.json({ servicios: servicios.map(serializeServicio) });
 };
 
-
-export const buscarServiciosCategoria = async (
-  req: Request,
-  res: Response
-) => {
-  const categoriaId = Number(req.params.categoriaId);
-
-  try {
-    const servicios = await buscarServiciosPorCategoria(categoriaId);
-
-    res.json({
-      servicios: servicios.map(serializeServicio)
-    });
-  } catch (error) {
-    sendApiError(res, error, 'Error al buscar los servicios por categoría');
-  }
+export const buscarServiciosCategoria = async (req: Request, res: Response) => {
+  const servicios = await buscarServiciosPorCategoria(Number(req.params.categoriaId));
+  res.json({ servicios: servicios.map(serializeServicio) });
 };
 
+export const crearServicio = async (req: Request<{}, {}, CreateServicioDto>, res: Response) => {
+  const { nombre, descripcion, imagen, categoriaId, usuarioId, estado } = req.body;
 
-export const crearServicio = async (
-  req: Request<{}, {}, CreateServicioDto>,
-  res: Response
-) => {
-  const {
+  const servicio = await createServicio({
     nombre,
     descripcion,
     imagen,
-    categoriaId,
-    usuarioId,
+    categoriaId: Number(categoriaId),
+    usuarioId: Number(usuarioId),
     estado
-  } = req.body;
+  });
 
-  try {
-    const servicio = await createServicio({
-      nombre,
-      descripcion,
-      imagen,
-      categoriaId: Number(categoriaId),
-      usuarioId: Number(usuarioId),
-      estado
-    });
-
-    res.status(201).json({
-      message: 'Servicio creado correctamente',
-      servicio: serializeServicio(servicio)
-    });
-  } catch (error) {
-    sendApiError(res, error, 'Error al crear el servicio');
-  }
+  res.status(201).json({
+    message: 'Servicio creado correctamente',
+    servicio: serializeServicio(servicio)
+  });
 };
-
 
 export const actualizarServicio = async (
-  req: Request<
-    { id: string },
-    {},
-    UpdateServicioDto & { usuarioId: number }
-  >,
+  req: Request<{ id: string }, {}, UpdateServicioDto & { usuarioId: number }>,
   res: Response
 ) => {
-  const id = Number(req.params.id);
   const { usuarioId, ...data } = req.body;
+  const servicio = await updateServicio(Number(req.params.id), Number(usuarioId), data);
 
-  try {
-    const servicio = await updateServicio(
-      id,
-      Number(usuarioId),
-      data
-    );
-
-    if (!servicio) {
-      return respondWithError(res, 404, 'NOT_FOUND', 'Servicio no encontrado');
-    }
-
-    res.json({
-      message: 'Servicio actualizado correctamente',
-      servicio: serializeServicio(servicio)
-    });
-  } catch (error) {
-    sendApiError(res, error, 'Error al actualizar el servicio');
-  }
+  res.json({
+    message: 'Servicio actualizado correctamente',
+    servicio: serializeServicio(servicio)
+  });
 };
 
-
-export const borrarServicio = async (
-  req: Request,
-  res: Response
-) => {
-  const id = Number(req.params.id);
-
-  const usuarioId = Number(
-    req.query.usuarioId ?? req.body?.usuarioId
-  );
-
-  if (!Number.isSafeInteger(usuarioId) || usuarioId <= 0) {
-    return respondWithError(res, 400, 'VALIDATION_ERROR', 'El parámetro "usuarioId" es requerido y debe ser un entero positivo');
-  }
-
-  try {
-    const eliminado = await deleteServicio(
-      id,
-      usuarioId
-    );
-
-    if (!eliminado) {
-      return respondWithError(res, 404, 'NOT_FOUND', 'Servicio no encontrado');
-    }
-
-    res.json({
-      message: 'Servicio eliminado correctamente'
-    });
-  } catch (error) {
-    sendApiError(res, error, 'Error al eliminar el servicio');
-  }
+// requireOwnUserId ya validó que venga un usuarioId correcto (por query o body)
+export const borrarServicio = async (req: Request, res: Response) => {
+  const usuarioId = Number(req.query.usuarioId ?? req.body?.usuarioId);
+  await deleteServicio(Number(req.params.id), usuarioId);
+  res.json({ message: 'Servicio eliminado correctamente' });
 };
-
 
 // Lista los servicios que estan en estado "revision", para que el admin los vea
-
-export const getServiciosEnRevision = async (
-  _req: Request,
-  res: Response
-) => {
-  try {
-    const servicios = await listServiciosEnRevision();
-
-    res.json({
-      servicios: servicios.map(serializeServicio)
-    });
-  } catch (error) {
-    sendApiError(res, error, 'Error al obtener los servicios en revisión');
-  }
+export const getServiciosEnRevision = async (_req: Request, res: Response) => {
+  const servicios = await listServiciosEnRevision();
+  res.json({ servicios: servicios.map(serializeServicio) });
 };
-
 
 // El admin aprueba un servicio en revision: pasa a "publicado"
+export const aprobarServicioAdmin = async (req: Request, res: Response) => {
+  const servicio = await aprobarServicio(Number(req.params.id));
 
-export const aprobarServicioAdmin = async (
-  req: Request,
-  res: Response
-) => {
-  const id = Number(req.params.id);
-
-  try {
-    const servicio = await aprobarServicio(id);
-
-    if (!servicio) {
-      return respondWithError(res, 404, 'NOT_FOUND', 'Servicio no encontrado');
-    }
-
-    res.json({
-      message: 'Servicio aprobado y publicado correctamente',
-      servicio: serializeServicio(servicio)
-    });
-  } catch (error) {
-    sendApiError(res, error, 'Error al aprobar el servicio');
-  }
+  res.json({
+    message: 'Servicio aprobado y publicado correctamente',
+    servicio: serializeServicio(servicio)
+  });
 };
 
-
 // El admin deniega un servicio en revision: se borra directamente
-
-export const denegarServicioAdmin = async (
-  req: Request,
-  res: Response
-) => {
-  const id = Number(req.params.id);
-
-  try {
-    const eliminado = await denegarServicio(id);
-
-    if (!eliminado) {
-      return respondWithError(res, 404, 'NOT_FOUND', 'Servicio no encontrado');
-    }
-
-    res.json({
-      message: 'Servicio denegado y eliminado correctamente'
-    });
-  } catch (error) {
-    sendApiError(res, error, 'Error al denegar el servicio');
-  }
+export const denegarServicioAdmin = async (req: Request, res: Response) => {
+  await denegarServicio(Number(req.params.id));
+  res.json({ message: 'Servicio denegado y eliminado correctamente' });
 };
