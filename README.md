@@ -49,3 +49,16 @@ Instalá [Node.js](https://nodejs.org) 20 o más nuevo. Al instalarlo también q
 Eso prende la API y la página al mismo tiempo, y abre el navegador. La página queda en http://localhost:5173 y la API en http://localhost:4000.
 
 Para frenarlo, volvé a esa terminal y apretá `Ctrl + C`.
+
+## Documentación de la API
+
+Con la API levantada, la documentación (Swagger) está en http://localhost:4000/api/docs. El JSON de OpenAPI está en http://localhost:4000/api/docs.json.
+
+## Tests
+
+```bash
+npm test -w api
+npm test -w web
+```
+
+Los tests de la API no necesitan la base de datos.

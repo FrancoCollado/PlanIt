@@ -31,6 +31,16 @@ describe('API', () => {
     expect(res.body.status).toBe('ok');
   });
 
+  it('sirve la documentación de Swagger', async () => {
+    const json = await request(app).get('/api/docs.json');
+    expect(json.status).toBe(200);
+    expect(json.body.openapi).toBe('3.0.3');
+
+    const pagina = await request(app).get('/api/docs/');
+    expect(pagina.status).toBe(200);
+    expect(pagina.text).toContain('swagger-ui');
+  });
+
   it('una ruta que no existe devuelve 404', async () => {
     const res = await request(app).get('/api/no-existe');
 

@@ -1,6 +1,7 @@
 import path from 'path';
 import express from 'express';
 import cors from 'cors';
+import swaggerUi from 'swagger-ui-express';
 import dotenv from 'dotenv';
 import { randomBytes } from 'crypto';
 import { fileURLToPath } from 'url';
@@ -15,6 +16,7 @@ import tableroRoutes from './modules/tableros/routes/tablero.routes.js';
 import paymentRoutes from './modules/payment/routes/payment.routes.js';
 
 import { ApiError, apiErrorHandler } from './shared/api-error.js';
+import { openApiDocument } from './docs/openapi.js';
 
 const nombreArchivoActual = fileURLToPath(import.meta.url);
 const carpetaActual = path.dirname(nombreArchivoActual);
@@ -56,6 +58,12 @@ app.get('/api/health', (_req, res) => {
     message: 'API de planIt funcionando'
   });
 });
+
+// Documentación de la API (Swagger)
+app.get('/api/docs.json', (_req, res) => {
+  res.json(openApiDocument);
+});
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/eventos', eventoRoutes);
