@@ -32,3 +32,8 @@ export const updateEventoRequest = async (id: number, payload: Partial<EventoPay
 };
 
 export const deleteEventoRequest = (id: number, token: string) => apiDelete(`/api/eventos/${id}`, token);
+
+export const getEventoRequest = async (id: number, token: string): Promise<Evento> => {
+  const data = await apiGet<{ evento: Evento }>(`/api/eventos/${id}`, token);
+  return data.evento;
+};

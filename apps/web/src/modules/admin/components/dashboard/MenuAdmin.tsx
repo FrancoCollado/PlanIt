@@ -1,17 +1,12 @@
-interface MenuAdminProps {
-  onEventos: () => void;
-  onCategorias: () => void;
-  onCuentas: () => void;
-  onServicios: () => void;
-}
+import { NavLink } from 'react-router';
 
-export default function MenuAdmin({ onEventos, onCategorias, onCuentas, onServicios }: MenuAdminProps) {
+export default function MenuAdmin() {
   return (
-    <div className="menu">
-      <button className="boton-menu" onClick={onEventos}>Eventos</button>
-      <button className="boton-menu" onClick={onCategorias}>Categorias</button>
-      <button className="boton-menu" onClick={onCuentas}>Cuentas</button>
-      <button className="boton-menu" onClick={onServicios}>Servicios en revision</button>
-    </div>
+    <nav className="menu">
+      <NavLink className="boton-menu" to="/eventos">Eventos</NavLink>
+      <NavLink className="boton-menu" to="/categorias">Categorias</NavLink>
+      <NavLink className="boton-menu" to="/cuentas">Cuentas</NavLink>
+      <NavLink className="boton-menu" to="/servicios">Servicios en revision</NavLink>
+    </nav>
   );
 }

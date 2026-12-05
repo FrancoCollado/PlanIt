@@ -1,22 +1,43 @@
+import { useCallback } from 'react';
+import {
+  aprobarServicioRequest,
+  denegarServicioRequest,
+  listServiciosRevisionRequest
+} from '../../services/servicioAdminService';
 import type { ServicioRevision } from '../../services/servicioAdminService';
+import { useListado } from '../../../../shared/hooks/useListado';
 
-interface SeccionServiciosRevisionProps {
-  servicios: ServicioRevision[];
-  onAprobar: (servicio: ServicioRevision) => void;
-  onDenegar: (servicio: ServicioRevision) => void;
-}
+export default function SeccionServiciosRevision({ token }: { token: string }) {
+  const cargar = useCallback(() => listServiciosRevisionRequest(token), [token]);
+  const servicios = useListado(cargar, 'No se pudieron cargar los servicios en revision');
 
-export default function SeccionServiciosRevision({ servicios, onAprobar, onDenegar }: SeccionServiciosRevisionProps) {
+  function aprobar(servicio: ServicioRevision) {
+    servicios.ejecutar(
+      () => aprobarServicioRequest(servicio.id, token),
+      'No se pudo aprobar el servicio',
+      'Seguro que queres aprobar y publicar el servicio ' + servicio.nombre + '?'
+    );
+  }
+
+  function denegar(servicio: ServicioRevision) {
+    servicios.ejecutar(
+      () => denegarServicioRequest(servicio.id, token),
+      'No se pudo denegar el servicio',
+      'Seguro que queres denegar el servicio ' + servicio.nombre + '? Se va a borrar.'
+    );
+  }
+
   return (
     <div className="caja">
       <h2 className="subtitulo">Servicios esperando aprobacion</h2>
 
-      {servicios.length === 0 && (
+      {servicios.mensaje !== '' && <p className="mensaje-error">{servicios.mensaje}</p>}
+      {servicios.items.length === 0 && (
         <p className="texto-ayuda">No hay servicios en revision por el momento.</p>
       )}
 
       <ul className="lista lista-servicios">
-        {servicios.map((servicio) => (
+        {servicios.items.map((servicio) => (
           <li key={servicio.id} className="item-lista card-servicio">
             <span className="detalle-item">
               {servicio.imagen ? (
@@ -27,8 +48,8 @@ export default function SeccionServiciosRevision({ servicios, onAprobar, onDeneg
               </span>
             </span>
             <span className="botones-item">
-              <button onClick={() => onAprobar(servicio)}>Aprobar</button>
-              <button onClick={() => onDenegar(servicio)}>Denegar</button>
+              <button onClick={() => aprobar(servicio)}>Aprobar</button>
+              <button onClick={() => denegar(servicio)}>Denegar</button>
             </span>
           </li>
         ))}

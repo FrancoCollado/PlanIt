@@ -1,9 +1,11 @@
+import { Navigate, Route, Routes } from 'react-router';
 import './Dashboard.scss';
-import { useAdminDashboard } from '../hooks/useAdminDashboard';
 import BarraSuperior from './dashboard/BarraSuperior';
 import MenuAdmin from './dashboard/MenuAdmin';
 import SeccionEventos from './dashboard/SeccionEventos';
+import FormularioEvento from './dashboard/FormularioEvento';
 import SeccionCategorias from './dashboard/SeccionCategorias';
+import FormularioCategoria from './dashboard/FormularioCategoria';
 import SeccionCuentas from './dashboard/SeccionCuentas';
 import SeccionServiciosRevision from './dashboard/SeccionServiciosRevision';
 
@@ -13,8 +15,6 @@ interface AdminDashboardProps {
 }
 
 export default function AdminDashboard({ token, onLogout }: AdminDashboardProps) {
-  const admin = useAdminDashboard(token);
-
   return (
     <div className="pagina-admin">
       <BarraSuperior onLogout={onLogout} />
@@ -22,58 +22,20 @@ export default function AdminDashboard({ token, onLogout }: AdminDashboardProps)
       <div className="contenido">
         <h2 className="bienvenida">Bienvenido al panel de administracion</h2>
 
-        <MenuAdmin
-          onEventos={admin.mostrarEventos}
-          onCategorias={admin.mostrarCategorias}
-          onCuentas={admin.mostrarCuentas}
-          onServicios={admin.mostrarServicios}
-        />
+        <MenuAdmin />
 
-        {admin.mensaje !== '' && <p className="mensaje-error">{admin.mensaje}</p>}
-        {admin.seccion === null && <p className="texto-ayuda">Elegi una opcion del menu para empezar.</p>}
-
-        {admin.seccion === 'eventos' && (
-          <SeccionEventos
-            eventos={admin.eventos}
-            formVisible={admin.formEventoVisible}
-            editando={admin.eventoEditando !== null}
-            form={admin.formEvento}
-            onChangeForm={admin.setFormEvento}
-            onAbrirFormulario={admin.abrirFormularioEvento}
-            onCerrarFormulario={() => admin.setFormEventoVisible(false)}
-            onSubmit={admin.guardarEvento}
-            onEditar={admin.empezarEdicionEvento}
-            onBorrar={admin.borrarEvento}
-          />
-        )}
-
-        {admin.seccion === 'categorias' && (
-          <SeccionCategorias
-            categorias={admin.categorias}
-            eventos={admin.eventos}
-            formVisible={admin.formCategoriaVisible}
-            editando={admin.categoriaEditando !== null}
-            form={admin.formCategoria}
-            onChangeForm={admin.setFormCategoria}
-            onAbrirFormulario={admin.abrirFormularioCategoria}
-            onCerrarFormulario={() => admin.setFormCategoriaVisible(false)}
-            onSubmit={admin.guardarCategoria}
-            onEditar={admin.empezarEdicionCategoria}
-            onBorrar={admin.borrarCategoria}
-          />
-        )}
-
-        {admin.seccion === 'cuentas' && (
-          <SeccionCuentas cuentas={admin.cuentas} onCambiarEstado={admin.cambiarEstadoCuenta} />
-        )}
-
-        {admin.seccion === 'servicios' && (
-          <SeccionServiciosRevision
-            servicios={admin.serviciosRevision}
-            onAprobar={admin.aprobarServicio}
-            onDenegar={admin.denegarServicio}
-          />
-        )}
+        <Routes>
+          <Route index element={<p className="texto-ayuda">Elegi una opcion del menu para empezar.</p>} />
+          <Route path="eventos" element={<SeccionEventos token={token} />} />
+          <Route path="eventos/nuevo" element={<FormularioEvento token={token} />} />
+          <Route path="eventos/:id" element={<FormularioEvento token={token} />} />
+          <Route path="categorias" element={<SeccionCategorias token={token} />} />
+          <Route path="categorias/nueva" element={<FormularioCategoria token={token} />} />
+          <Route path="categorias/:id" element={<FormularioCategoria token={token} />} />
+          <Route path="cuentas" element={<SeccionCuentas token={token} />} />
+          <Route path="servicios" element={<SeccionServiciosRevision token={token} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </div>
     </div>
   );

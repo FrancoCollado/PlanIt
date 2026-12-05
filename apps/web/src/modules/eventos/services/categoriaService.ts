@@ -33,3 +33,8 @@ export const updateCategoriaRequest = async (id: number, payload: Partial<Catego
 };
 
 export const deleteCategoriaRequest = (id: number, token: string) => apiDelete(`/api/categorias/${id}`, token);
+
+export const getCategoriaRequest = async (id: number, token: string): Promise<Categoria> => {
+  const data = await apiGet<{ categoria: Categoria }>(`/api/categorias/${id}`, token);
+  return data.categoria;
+};

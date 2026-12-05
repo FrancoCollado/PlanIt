@@ -1,66 +1,44 @@
+import { useCallback } from 'react';
+import { useNavigate } from 'react-router';
+import { deleteCategoriaRequest, listCategoriasRequest } from '../../../eventos/services/categoriaService';
 import type { Categoria } from '../../../eventos/services/categoriaService';
-import type { Evento } from '../../../eventos/services/eventoService';
-import type { FormCategoria } from '../../hooks/useAdminDashboard';
-import FormularioCategoria from './FormularioCategoria';
+import { listEventosRequest } from '../../../eventos/services/eventoService';
+import { useListado } from '../../../../shared/hooks/useListado';
 import ListaCategorias from './ListaCategorias';
 
-interface SeccionCategoriasProps {
-  categorias: Categoria[];
-  eventos: Evento[];
-  formVisible: boolean;
-  editando: boolean;
-  form: FormCategoria;
-  onChangeForm: (form: FormCategoria) => void;
-  onAbrirFormulario: () => void;
-  onCerrarFormulario: () => void;
-  onSubmit: (e: React.FormEvent) => void;
-  onEditar: (categoria: Categoria) => void;
-  onBorrar: (categoria: Categoria) => void;
-}
+export default function SeccionCategorias({ token }: { token: string }) {
+  const navigate = useNavigate();
+  const cargarCategorias = useCallback(() => listCategoriasRequest(token), [token]);
+  const cargarEventos = useCallback(() => listEventosRequest(token), [token]);
+  const categorias = useListado(cargarCategorias, 'No se pudieron cargar las categorias');
+  const eventos = useListado(cargarEventos, 'No se pudieron cargar los eventos');
 
-export default function SeccionCategorias({
-  categorias,
-  eventos,
-  formVisible,
-  editando,
-  form,
-  onChangeForm,
-  onAbrirFormulario,
-  onCerrarFormulario,
-  onSubmit,
-  onEditar,
-  onBorrar
-}: SeccionCategoriasProps) {
+  const hayEventos = eventos.items.length > 0;
+  const mensaje = categorias.mensaje || eventos.mensaje;
+
+  function borrar(categoria: Categoria) {
+    categorias.ejecutar(
+      () => deleteCategoriaRequest(categoria.id, token),
+      'No se pudo borrar la categoria',
+      'Seguro que queres borrar la categoria ' + categoria.nombre + '?'
+    );
+  }
+
   return (
     <div className="caja">
       <h2 className="subtitulo">Lista de categorias</h2>
 
-      {!formVisible && (
-        <button
-          className="boton-nuevo"
-          onClick={onAbrirFormulario}
-          disabled={eventos.length === 0}
-        >
-          Agregar categoria
-        </button>
-      )}
+      {mensaje !== '' && <p className="mensaje-error">{mensaje}</p>}
 
-      {formVisible && (
-        <FormularioCategoria
-          editando={editando}
-          form={form}
-          eventos={eventos}
-          onChange={onChangeForm}
-          onSubmit={onSubmit}
-          onCancelar={onCerrarFormulario}
-        />
-      )}
+      <button className="boton-nuevo" onClick={() => navigate('/categorias/nueva')} disabled={!hayEventos}>
+        Agregar categoria
+      </button>
 
       <ListaCategorias
-        hayEventos={eventos.length > 0}
-        categorias={categorias}
-        onEditar={onEditar}
-        onBorrar={onBorrar}
+        hayEventos={hayEventos}
+        categorias={categorias.items}
+        onEditar={(categoria) => navigate(`/categorias/${categoria.id}`)}
+        onBorrar={borrar}
       />
     </div>
   );

@@ -1,57 +1,88 @@
-import type { Evento } from '../../../eventos/services/eventoService';
-import type { FormCategoria } from '../../hooks/useAdminDashboard';
+import { useCallback } from 'react';
+import {
+  createCategoriaRequest,
+  getCategoriaRequest,
+  updateCategoriaRequest
+} from '../../../eventos/services/categoriaService';
+import { listEventosRequest } from '../../../eventos/services/eventoService';
+import { useFormularioEdicion } from '../../../../shared/hooks/useFormularioEdicion';
+import { useListado } from '../../../../shared/hooks/useListado';
 
-interface FormularioCategoriaProps {
-  editando: boolean;
-  form: FormCategoria;
-  eventos: Evento[];
-  onChange: (form: FormCategoria) => void;
-  onSubmit: (e: React.FormEvent) => void;
-  onCancelar: () => void;
-}
+type FormCategoria = {
+  nombre: string;
+  descripcion: string;
+  eventoId: number;
+};
 
-export default function FormularioCategoria({
-  editando,
-  form,
-  eventos,
-  onChange,
-  onSubmit,
-  onCancelar
-}: FormularioCategoriaProps) {
+const categoriaVacia: FormCategoria = { nombre: '', descripcion: '', eventoId: 0 };
+
+export default function FormularioCategoria({ token }: { token: string }) {
+  const cargarEventos = useCallback(() => listEventosRequest(token), [token]);
+  const eventos = useListado(cargarEventos, 'No se pudieron cargar los eventos');
+
+  const cargar = useCallback(async (id: number): Promise<FormCategoria> => {
+    const categoria = await getCategoriaRequest(id, token);
+    return {
+      nombre: categoria.nombre,
+      descripcion: categoria.descripcion ?? '',
+      eventoId: categoria.evento.id
+    };
+  }, [token]);
+
+  async function guardar(form: FormCategoria, id?: number) {
+    if (!form.eventoId) {
+      throw new Error('Tenes que elegir un evento');
+    }
+    return id ? updateCategoriaRequest(id, form, token) : createCategoriaRequest(form, token);
+  }
+
+  const { form, setForm, mensaje, editando, enviar, cancelar } = useFormularioEdicion({
+    vacio: categoriaVacia,
+    cargar,
+    guardar,
+    volverA: '/categorias'
+  });
+
+  const error = mensaje || eventos.mensaje;
+
   return (
-    <form className="formulario" onSubmit={onSubmit}>
-      <h3>{editando ? 'Editar categoria' : 'Nueva categoria'}</h3>
+    <div className="caja">
+      {error !== '' && <p className="mensaje-error">{error}</p>}
 
-      <label>Nombre</label>
-      <input
-        type="text"
-        value={form.nombre}
-        onChange={(e) => onChange({ ...form, nombre: e.target.value })}
-        required
-      />
+      <form className="formulario" onSubmit={enviar}>
+        <h3>{editando ? 'Editar categoria' : 'Nueva categoria'}</h3>
 
-      <label>Descripcion</label>
-      <textarea
-        value={form.descripcion}
-        onChange={(e) => onChange({ ...form, descripcion: e.target.value })}
-      />
+        <label>Nombre</label>
+        <input
+          type="text"
+          value={form.nombre}
+          onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+          required
+        />
 
-      <label>Evento</label>
-      <select
-        value={form.eventoId}
-        onChange={(e) => onChange({ ...form, eventoId: Number(e.target.value) })}
-        required
-      >
-        <option value={0} disabled>Elegi un evento</option>
-        {eventos.map((evento) => (
-          <option key={evento.id} value={evento.id}>{evento.nombre}</option>
-        ))}
-      </select>
+        <label>Descripcion</label>
+        <textarea
+          value={form.descripcion}
+          onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
+        />
 
-      <div className="botones-formulario">
-        <button type="submit">Guardar</button>
-        <button type="button" onClick={onCancelar}>Cancelar</button>
-      </div>
-    </form>
+        <label>Evento</label>
+        <select
+          value={form.eventoId}
+          onChange={(e) => setForm({ ...form, eventoId: Number(e.target.value) })}
+          required
+        >
+          <option value={0} disabled>Elegi un evento</option>
+          {eventos.items.map((evento) => (
+            <option key={evento.id} value={evento.id}>{evento.nombre}</option>
+          ))}
+        </select>
+
+        <div className="botones-formulario">
+          <button type="submit">Guardar</button>
+          <button type="button" onClick={cancelar}>Cancelar</button>
+        </div>
+      </form>
+    </div>
   );
 }
