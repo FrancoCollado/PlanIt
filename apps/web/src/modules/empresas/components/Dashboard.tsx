@@ -8,11 +8,10 @@ import SeccionServicios from './dashboard/SeccionServicios';
 interface DashboardProps {
   onLogout?: () => void;
   usuarioId?: number;
-  token: string;
 }
 
-export default function Dashboard({ onLogout, usuarioId, token }: DashboardProps) {
-  const empresa = useEmpresaDashboard(usuarioId, token);
+export default function Dashboard({ onLogout, usuarioId }: DashboardProps) {
+  const empresa = useEmpresaDashboard(usuarioId);
 
   return (
     <div className="pagina-empresa">

@@ -6,7 +6,7 @@ import ServiciosDeCategoria from './ServiciosDeCategoria';
 import { mensajeDeError } from '../../../shared/api';
 
 // Pantalla para buscar servicios eligiendo una categoria
-export default function BuscarPorCategoria({ token, onVolver }: { token: string; onVolver: () => void }) {
+export default function BuscarPorCategoria({ onVolver }: { onVolver: () => void }) {
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [categoriaElegida, setCategoriaElegida] = useState<Categoria | null>(null);
   const [mensaje, setMensaje] = useState('');
@@ -14,14 +14,14 @@ export default function BuscarPorCategoria({ token, onVolver }: { token: string;
   useEffect(() => {
     async function traerCategorias() {
       try {
-        setCategorias(await listCategoriasRequest(token));
+        setCategorias(await listCategoriasRequest());
       } catch (error) {
         setMensaje(mensajeDeError(error, 'No se pudieron cargar las categorias'));
       }
     }
 
     traerCategorias();
-  }, [token]);
+  }, []);
 
   function elegirCategoria(id: number) {
     setCategoriaElegida(categorias.find((categoria) => categoria.id === id) ?? null);
@@ -49,7 +49,7 @@ export default function BuscarPorCategoria({ token, onVolver }: { token: string;
       />
 
       {categoriaElegida !== null && (
-        <ServiciosDeCategoria key={categoriaElegida.id} categoria={categoriaElegida} token={token} />
+        <ServiciosDeCategoria key={categoriaElegida.id} categoria={categoriaElegida} />
       )}
     </div>
   );

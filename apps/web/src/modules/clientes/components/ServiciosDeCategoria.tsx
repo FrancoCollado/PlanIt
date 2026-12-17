@@ -5,7 +5,7 @@ import type { Categoria } from '../../eventos/services/categoriaService';
 import ItemServicio from './ItemServicio';
 import { mensajeDeError } from '../../../shared/api';
 
-export default function ServiciosDeCategoria({ categoria, token }: { categoria: Categoria; token: string }) {
+export default function ServiciosDeCategoria({ categoria }: { categoria: Categoria }) {
   const [servicios, setServicios] = useState<Servicio[]>([]);
   const [mensaje, setMensaje] = useState('');
 
@@ -30,7 +30,7 @@ export default function ServiciosDeCategoria({ categoria, token }: { categoria: 
 
       <ul className="lista-cliente lista-servicios-cliente">
         {servicios.map((servicio) => (
-          <ItemServicio key={servicio.id} servicio={servicio} token={token} />
+          <ItemServicio key={servicio.id} servicio={servicio} />
         ))}
       </ul>
     </div>

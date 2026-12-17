@@ -5,7 +5,7 @@ import type { Tablero } from '../services/tableroService';
 import { mensajeDeError } from '../../../shared/api';
 
 // Esto es un servicio de la lista, lo hice aparte porque sino el dashboard quedaba muy largo
-export default function ItemServicio({ servicio, token }: { servicio: Servicio; token: string }) {
+export default function ItemServicio({ servicio }: { servicio: Servicio }) {
   const [tableros, setTableros] = useState<Tablero[]>([]);
   const [mostrarTableros, setMostrarTableros] = useState(false);
   const [tableroElegido, setTableroElegido] = useState('');
@@ -21,7 +21,7 @@ export default function ItemServicio({ servicio, token }: { servicio: Servicio; 
     setMensaje('');
 
     try {
-      const datos = await listTableros(token);
+      const datos = await listTableros();
       setTableros(datos);
       setMostrarTableros(true);
     } catch (error) {
@@ -36,7 +36,7 @@ export default function ItemServicio({ servicio, token }: { servicio: Servicio; 
     setMensaje('');
 
     try {
-      await addServicio(token, Number(tableroElegido), servicio.id);
+      await addServicio(Number(tableroElegido), servicio.id);
       setMensaje('Guardado en el tablero');
       setMostrarTableros(false);
       setTableroElegido('');

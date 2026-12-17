@@ -4,13 +4,13 @@ import type { Evento } from '../../../eventos/services/eventoService';
 import { useListado } from '../../../../shared/hooks/useListado';
 import ListaEventos from './ListaEventos';
 
-export default function SeccionEventos({ token }: { token: string }) {
+export default function SeccionEventos() {
   const navigate = useNavigate();
-  const eventos = useListado(listEventosRequest, token, 'No se pudieron cargar los eventos');
+  const eventos = useListado(listEventosRequest, 'No se pudieron cargar los eventos');
 
   function borrar(evento: Evento) {
     eventos.ejecutar(
-      () => deleteEventoRequest(evento.id, token),
+      () => deleteEventoRequest(evento.id),
       'No se pudo borrar el evento',
       'Seguro que queres borrar el evento ' + evento.nombre + '?'
     );

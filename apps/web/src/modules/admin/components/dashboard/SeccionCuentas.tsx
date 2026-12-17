@@ -2,18 +2,18 @@ import { listUsuariosRequest, setUsuarioActivoRequest } from '../../services/usu
 import type { Usuario } from '../../services/usuarioService';
 import { useListado } from '../../../../shared/hooks/useListado';
 
-async function cargarCuentas(token: string): Promise<Usuario[]> {
-  const empresas = await listUsuariosRequest('empresa', token);
-  const clientes = await listUsuariosRequest('cliente', token);
+async function cargarCuentas(): Promise<Usuario[]> {
+  const empresas = await listUsuariosRequest('empresa');
+  const clientes = await listUsuariosRequest('cliente');
   return [...empresas, ...clientes];
 }
 
-export default function SeccionCuentas({ token }: { token: string }) {
-  const cuentas = useListado(cargarCuentas, token, 'No se pudieron cargar las cuentas');
+export default function SeccionCuentas() {
+  const cuentas = useListado(cargarCuentas, 'No se pudieron cargar las cuentas');
 
   function cambiarEstado(cuenta: Usuario) {
     cuentas.ejecutar(
-      () => setUsuarioActivoRequest(cuenta.id, !cuenta.activo, token),
+      () => setUsuarioActivoRequest(cuenta.id, !cuenta.activo),
       'No se pudo cambiar el estado de la cuenta',
       'Queres cambiar el estado de la cuenta ' + cuenta.nombre + '?'
     );

@@ -11,8 +11,8 @@ type FormEvento = {
 
 const eventoVacio: FormEvento = { nombre: '', descripcion: '', imagen: '', draft: true };
 
-async function cargarEvento(id: number, token: string): Promise<FormEvento> {
-  const evento = await getEventoRequest(id, token);
+async function cargarEvento(id: number): Promise<FormEvento> {
+  const evento = await getEventoRequest(id);
   return {
     nombre: evento.nombre,
     descripcion: evento.descripcion ?? '',
@@ -21,14 +21,14 @@ async function cargarEvento(id: number, token: string): Promise<FormEvento> {
   };
 }
 
-export default function FormularioEvento({ token }: { token: string }) {
+export default function FormularioEvento() {
   function guardar(form: FormEvento, id?: number) {
     const datos = { ...form, nombre: formatearTitulo(form.nombre) };
-    return id ? updateEventoRequest(id, datos, token) : createEventoRequest(datos, token);
+    return id ? updateEventoRequest(id, datos) : createEventoRequest(datos);
   }
 
   const { form, setForm, mensaje, editando, enviar, cancelar } =
-    useFormularioEdicion(eventoVacio, cargarEvento, guardar, token, '/eventos');
+    useFormularioEdicion(eventoVacio, cargarEvento, guardar, '/eventos');
 
   return (
     <div className="caja">

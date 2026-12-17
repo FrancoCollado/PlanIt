@@ -6,12 +6,12 @@ import {
 import type { ServicioRevision } from '../../services/servicioAdminService';
 import { useListado } from '../../../../shared/hooks/useListado';
 
-export default function SeccionServiciosRevision({ token }: { token: string }) {
-  const servicios = useListado(listServiciosRevisionRequest, token, 'No se pudieron cargar los servicios en revision');
+export default function SeccionServiciosRevision() {
+  const servicios = useListado(listServiciosRevisionRequest, 'No se pudieron cargar los servicios en revision');
 
   function aprobar(servicio: ServicioRevision) {
     servicios.ejecutar(
-      () => aprobarServicioRequest(servicio.id, token),
+      () => aprobarServicioRequest(servicio.id),
       'No se pudo aprobar el servicio',
       'Seguro que queres aprobar y publicar el servicio ' + servicio.nombre + '?'
     );
@@ -19,7 +19,7 @@ export default function SeccionServiciosRevision({ token }: { token: string }) {
 
   function denegar(servicio: ServicioRevision) {
     servicios.ejecutar(
-      () => denegarServicioRequest(servicio.id, token),
+      () => denegarServicioRequest(servicio.id),
       'No se pudo denegar el servicio',
       'Seguro que queres denegar el servicio ' + servicio.nombre + '? Se va a borrar.'
     );

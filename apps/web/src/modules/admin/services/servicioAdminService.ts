@@ -19,15 +19,15 @@ export interface ServicioRevision {
   };
 }
 
-export const listServiciosRevisionRequest = async (token: string): Promise<ServicioRevision[]> => {
-  const data = await apiGet<{ servicios: ServicioRevision[] }>('/api/servicios/admin/revision', token);
+export const listServiciosRevisionRequest = async (): Promise<ServicioRevision[]> => {
+  const data = await apiGet<{ servicios: ServicioRevision[] }>('/api/servicios/admin/revision');
   return data.servicios;
 };
 
-export const aprobarServicioRequest = async (id: number, token: string): Promise<ServicioRevision> => {
-  const data = await apiPost<{ servicio: ServicioRevision }>(`/api/servicios/admin/${id}/aprobar`, undefined, token);
+export const aprobarServicioRequest = async (id: number): Promise<ServicioRevision> => {
+  const data = await apiPost<{ servicio: ServicioRevision }>(`/api/servicios/admin/${id}/aprobar`);
   return data.servicio;
 };
 
-export const denegarServicioRequest = (id: number, token: string) =>
-  apiPost(`/api/servicios/admin/${id}/denegar`, undefined, token);
+export const denegarServicioRequest = (id: number) =>
+  apiPost(`/api/servicios/admin/${id}/denegar`);

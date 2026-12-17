@@ -12,7 +12,7 @@ import type { Tablero } from '../services/tableroService';
 import { mensajeDeError } from '../../../shared/api';
 
 // Pantalla donde el cliente maneja sus tableros
-export default function MisTableros({ token, onVolver }: { token: string; onVolver: () => void }) {
+export default function MisTableros({ onVolver }: { onVolver: () => void }) {
   const [tableros, setTableros] = useState<Tablero[]>([]);
   const [eventos, setEventos] = useState<Evento[]>([]);
   const [formVisible, setFormVisible] = useState(false);
@@ -25,8 +25,8 @@ export default function MisTableros({ token, onVolver }: { token: string; onVolv
   useEffect(() => {
     async function traerDatos() {
       try {
-        const misTableros = await listTableros(token);
-        const listaEventos = await listEventosRequest(token);
+        const misTableros = await listTableros();
+        const listaEventos = await listEventosRequest();
 
         setTableros(misTableros);
         setEventos(listaEventos.filter((evento) => !evento.draft));
@@ -36,11 +36,11 @@ export default function MisTableros({ token, onVolver }: { token: string; onVolv
     }
 
     traerDatos();
-  }, [token]);
+  }, []);
 
   async function cargarTableros() {
     try {
-      const datos = await listTableros(token);
+      const datos = await listTableros();
       setTableros(datos);
     } catch (error) {
       setMensaje(mensajeDeError(error, 'No se pudieron cargar los tableros'));
@@ -64,9 +64,9 @@ export default function MisTableros({ token, onVolver }: { token: string; onVolv
 
     try {
       if (tableroEditando !== null) {
-        await updateTablero(token, tableroEditando, nombre, Number(eventoId));
+        await updateTablero(tableroEditando, nombre, Number(eventoId));
       } else {
-        await createTablero(token, nombre, Number(eventoId));
+        await createTablero(nombre, Number(eventoId));
       }
       await cargarTableros();
       setFormVisible(false);
@@ -83,7 +83,7 @@ export default function MisTableros({ token, onVolver }: { token: string; onVolv
     if (!window.confirm('Seguro que queres borrar el tablero ' + tablero.nombre + '?')) return;
 
     try {
-      await deleteTablero(token, tablero.id);
+      await deleteTablero(tablero.id);
       await cargarTableros();
     } catch (error) {
       setMensaje(mensajeDeError(error, 'No se pudo borrar el tablero'));
@@ -93,7 +93,7 @@ export default function MisTableros({ token, onVolver }: { token: string; onVolv
   // Saca un servicio de adentro de un tablero
   async function quitarServicio(tableroId: number, servicioId: number) {
     try {
-      await removeServicio(token, tableroId, servicioId);
+      await removeServicio(tableroId, servicioId);
       await cargarTableros();
     } catch (error) {
       setMensaje(mensajeDeError(error, 'No se pudo quitar el servicio'));

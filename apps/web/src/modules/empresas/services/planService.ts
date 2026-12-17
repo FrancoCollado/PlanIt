@@ -36,13 +36,11 @@ function validarCheckout(data: CheckoutBody): MercadoPagoCheckoutResponse {
 }
 
 export const crearCheckoutPlanProRequest = async (
-  usuarioId: number,
-  token: string
+  usuarioId: number
 ): Promise<MercadoPagoCheckoutResponse> => {
   const data = await apiPost<CheckoutBody>(
     '/api/payment/plan-pro/preference',
-    { usuarioId, origin: window.location.origin },
-    token
+    { usuarioId, origin: window.location.origin }
   );
 
   return validarCheckout(data);
@@ -50,14 +48,13 @@ export const crearCheckoutPlanProRequest = async (
 
 export const confirmarPlanProRequest = async (
   usuarioId: number,
-  paymentId: string,
-  token: string
+  paymentId: string
 ): Promise<'pro'> => {
-  await apiPost('/api/payment/plan-pro/confirmar', { usuarioId, paymentId }, token);
+  await apiPost('/api/payment/plan-pro/confirmar', { usuarioId, paymentId });
   return 'pro';
 };
 
-export const getUsuarioPlanRequest = async (usuarioId: number, token: string): Promise<'gratis' | 'pro'> => {
-  const data = await apiGet<UsuarioPlanResponse>(`/api/usuarios/${usuarioId}`, token);
+export const getUsuarioPlanRequest = async (usuarioId: number): Promise<'gratis' | 'pro'> => {
+  const data = await apiGet<UsuarioPlanResponse>(`/api/usuarios/${usuarioId}`);
   return data.usuario.plan;
 };

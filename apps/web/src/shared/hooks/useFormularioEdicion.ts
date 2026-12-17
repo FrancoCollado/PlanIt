@@ -8,9 +8,8 @@ import { mensajeDeError } from '../api';
 // - volverA: ruta a la que se vuelve al guardar o cancelar
 export function useFormularioEdicion<F>(
   vacio: F,
-  cargar: (id: number, token: string) => Promise<F>,
+  cargar: (id: number) => Promise<F>,
   guardar: (form: F, id?: number) => Promise<unknown>,
-  token: string,
   volverA: string
 ) {
   const { id } = useParams();
@@ -23,14 +22,14 @@ export function useFormularioEdicion<F>(
 
     async function traerDatos(idATraer: number) {
       try {
-        setForm(await cargar(idATraer, token));
+        setForm(await cargar(idATraer));
       } catch (error) {
         setMensaje(mensajeDeError(error, 'No se pudieron cargar los datos'));
       }
     }
 
     traerDatos(Number(id));
-  }, [id, cargar, token]);
+  }, [id, cargar]);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();

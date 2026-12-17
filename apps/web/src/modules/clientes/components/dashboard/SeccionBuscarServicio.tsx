@@ -3,7 +3,6 @@ import ItemServicio from '../ItemServicio';
 import FormularioBusqueda from './FormularioBusqueda';
 
 interface SeccionBuscarServicioProps {
-  token: string;
   texto: string;
   zona: string;
   empresa: string;
@@ -16,7 +15,6 @@ interface SeccionBuscarServicioProps {
 }
 
 export default function SeccionBuscarServicio({
-  token,
   texto,
   zona,
   empresa,
@@ -47,7 +45,7 @@ export default function SeccionBuscarServicio({
 
       <ul className="lista-cliente lista-servicios-cliente">
         {servicios.map((servicio) => (
-          <ItemServicio key={servicio.id} servicio={servicio} token={token} />
+          <ItemServicio key={servicio.id} servicio={servicio} />
         ))}
       </ul>
     </div>

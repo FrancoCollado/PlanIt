@@ -23,25 +23,24 @@ export interface ServicioPayload {
   estado?: 'borrador' | 'revision';
 }
 
-export const listServiciosRequest = async (usuarioId: number, token: string): Promise<Servicio[]> => {
-  const data = await apiGet<{ servicios: Servicio[] }>(`/api/servicios?usuarioId=${usuarioId}`, token);
+export const listServiciosRequest = async (usuarioId: number): Promise<Servicio[]> => {
+  const data = await apiGet<{ servicios: Servicio[] }>(`/api/servicios?usuarioId=${usuarioId}`);
   return data.servicios;
 };
 
-export const createServicioRequest = async (usuarioId: number, payload: ServicioPayload, token: string): Promise<Servicio> => {
-  const data = await apiPost<{ servicio: Servicio }>('/api/servicios', { ...payload, usuarioId }, token);
+export const createServicioRequest = async (usuarioId: number, payload: ServicioPayload): Promise<Servicio> => {
+  const data = await apiPost<{ servicio: Servicio }>('/api/servicios', { ...payload, usuarioId });
   return data.servicio;
 };
 
 export const updateServicioRequest = async (
   id: number,
   usuarioId: number,
-  payload: Partial<ServicioPayload>,
-  token: string
+  payload: Partial<ServicioPayload>
 ): Promise<Servicio> => {
-  const data = await apiPut<{ servicio: Servicio }>(`/api/servicios/${id}`, { ...payload, usuarioId }, token);
+  const data = await apiPut<{ servicio: Servicio }>(`/api/servicios/${id}`, { ...payload, usuarioId });
   return data.servicio;
 };
 
-export const deleteServicioRequest = (id: number, usuarioId: number, token: string) =>
-  apiDelete(`/api/servicios/${id}?usuarioId=${usuarioId}`, token);
+export const deleteServicioRequest = (id: number, usuarioId: number) =>
+  apiDelete(`/api/servicios/${id}?usuarioId=${usuarioId}`);

@@ -12,13 +12,13 @@ export interface Usuario {
   creadoEn?: string;
 }
 
-export const listUsuariosRequest = async (rol: string | undefined, token: string): Promise<Usuario[]> => {
+export const listUsuariosRequest = async (rol: string | undefined): Promise<Usuario[]> => {
   const query = rol ? `?rol=${encodeURIComponent(rol)}` : '';
-  const data = await apiGet<{ usuarios: Usuario[] }>(`/api/usuarios${query}`, token);
+  const data = await apiGet<{ usuarios: Usuario[] }>(`/api/usuarios${query}`);
   return data.usuarios;
 };
 
-export const setUsuarioActivoRequest = async (id: number, activo: boolean, token: string): Promise<Usuario> => {
-  const data = await apiPatch<{ usuario: Usuario }>(`/api/usuarios/${id}/activo`, { activo }, token);
+export const setUsuarioActivoRequest = async (id: number, activo: boolean): Promise<Usuario> => {
+  const data = await apiPatch<{ usuario: Usuario }>(`/api/usuarios/${id}/activo`, { activo });
   return data.usuario;
 };

@@ -10,11 +10,10 @@ import SeccionCuentas from './dashboard/SeccionCuentas';
 import SeccionServiciosRevision from './dashboard/SeccionServiciosRevision';
 
 interface AdminDashboardProps {
-  token: string;
   onLogout?: () => void;
 }
 
-export default function AdminDashboard({ token, onLogout }: AdminDashboardProps) {
+export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   return (
     <div className="pagina-admin">
       <BarraSuperior onLogout={onLogout} />
@@ -26,14 +25,14 @@ export default function AdminDashboard({ token, onLogout }: AdminDashboardProps)
 
         <Routes>
           <Route index element={<p className="texto-ayuda">Elegi una opcion del menu para empezar.</p>} />
-          <Route path="eventos" element={<SeccionEventos token={token} />} />
-          <Route path="eventos/nuevo" element={<FormularioEvento token={token} />} />
-          <Route path="eventos/:id" element={<FormularioEvento token={token} />} />
-          <Route path="categorias" element={<SeccionCategorias token={token} />} />
-          <Route path="categorias/nueva" element={<FormularioCategoria token={token} />} />
-          <Route path="categorias/:id" element={<FormularioCategoria token={token} />} />
-          <Route path="cuentas" element={<SeccionCuentas token={token} />} />
-          <Route path="servicios" element={<SeccionServiciosRevision token={token} />} />
+          <Route path="eventos" element={<SeccionEventos />} />
+          <Route path="eventos/nuevo" element={<FormularioEvento />} />
+          <Route path="eventos/:id" element={<FormularioEvento />} />
+          <Route path="categorias" element={<SeccionCategorias />} />
+          <Route path="categorias/nueva" element={<FormularioCategoria />} />
+          <Route path="categorias/:id" element={<FormularioCategoria />} />
+          <Route path="cuentas" element={<SeccionCuentas />} />
+          <Route path="servicios" element={<SeccionServiciosRevision />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

@@ -8,7 +8,7 @@ import ServiciosDeCategoria from './ServiciosDeCategoria';
 import { mensajeDeError } from '../../../shared/api';
 
 // Pantalla para buscar servicios eligiendo primero un evento y despues una categoria
-export default function BuscarPorEvento({ token, onVolver }: { token: string; onVolver: () => void }) {
+export default function BuscarPorEvento({ onVolver }: { onVolver: () => void }) {
   const [eventos, setEventos] = useState<Evento[]>([]);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [eventoElegido, setEventoElegido] = useState<Evento | null>(null);
@@ -18,8 +18,8 @@ export default function BuscarPorEvento({ token, onVolver }: { token: string; on
   useEffect(() => {
     async function traerDatos() {
       try {
-        const listaEventos = await listEventosRequest(token);
-        const listaCategorias = await listCategoriasRequest(token);
+        const listaEventos = await listEventosRequest();
+        const listaCategorias = await listCategoriasRequest();
 
         // Los borradores no los muestro porque todavia no estan publicados
         setEventos(listaEventos.filter((evento) => !evento.draft));
@@ -30,7 +30,7 @@ export default function BuscarPorEvento({ token, onVolver }: { token: string; on
     }
 
     traerDatos();
-  }, [token]);
+  }, []);
 
   function elegirEvento(id: number) {
     setEventoElegido(eventos.find((evento) => evento.id === id) ?? null);
@@ -76,7 +76,7 @@ export default function BuscarPorEvento({ token, onVolver }: { token: string; on
       )}
 
       {categoriaElegida !== null && (
-        <ServiciosDeCategoria key={categoriaElegida.id} categoria={categoriaElegida} token={token} />
+        <ServiciosDeCategoria key={categoriaElegida.id} categoria={categoriaElegida} />
       )}
     </div>
   );

@@ -10,11 +10,10 @@ import { useBusquedaServicios } from '../hooks/useBusquedaServicios';
 
 interface ClienteDashboardProps {
   nombreUsuario: string;
-  token: string;
   onLogout?: () => void;
 }
 
-export default function DashboardCliente({ nombreUsuario, token, onLogout }: ClienteDashboardProps) {
+export default function DashboardCliente({ nombreUsuario, onLogout }: ClienteDashboardProps) {
   const navigate = useNavigate();
   const busqueda = useBusquedaServicios();
   const volverAlInicio = () => navigate('/');
@@ -36,7 +35,6 @@ export default function DashboardCliente({ nombreUsuario, token, onLogout }: Cli
               <>
                 {busqueda.mensaje !== '' && <p className="mensaje-error-cliente">{busqueda.mensaje}</p>}
                 <SeccionBuscarServicio
-                  token={token}
                   texto={busqueda.textoBusqueda}
                   zona={busqueda.zonaBusqueda}
                   empresa={busqueda.empresaBusqueda}
@@ -50,9 +48,9 @@ export default function DashboardCliente({ nombreUsuario, token, onLogout }: Cli
               </>
             }
           />
-          <Route path="eventos" element={<BuscarPorEvento token={token} onVolver={volverAlInicio} />} />
-          <Route path="categorias" element={<BuscarPorCategoria token={token} onVolver={volverAlInicio} />} />
-          <Route path="tableros" element={<MisTableros token={token} onVolver={volverAlInicio} />} />
+          <Route path="eventos" element={<BuscarPorEvento onVolver={volverAlInicio} />} />
+          <Route path="categorias" element={<BuscarPorCategoria onVolver={volverAlInicio} />} />
+          <Route path="tableros" element={<MisTableros onVolver={volverAlInicio} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

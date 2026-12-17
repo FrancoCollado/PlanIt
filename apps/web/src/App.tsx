@@ -56,7 +56,6 @@ export default function App() {
       <main className="contenedor-app contenedor-dashboard">
         <ClienteDashboard
           nombreUsuario={usuarioAutenticado.nombre}
-          token={usuarioAutenticado.token}
           onLogout={manejarCierreSesion}
         />
       </main>
@@ -69,7 +68,6 @@ if (userRole === 'admin') {
   return (
     <main className="contenedor-app contenedor-dashboard">
       <AdminDashboard
-        token={usuarioAutenticado.token}
         onLogout={manejarCierreSesion}
       />
     </main>
@@ -81,7 +79,6 @@ if (userRole === 'admin') {
     <main className="contenedor-app contenedor-dashboard">
       <Dashboard
         usuarioId={usuarioAutenticado.id}
-        token={usuarioAutenticado.token}
         onLogout={manejarCierreSesion}
       />
     </main>

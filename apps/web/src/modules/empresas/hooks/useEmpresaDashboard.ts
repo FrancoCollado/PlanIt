@@ -52,7 +52,7 @@ export function textoEstadoServicio(estado: Servicio['estado']): string {
   }
 }
 
-export function useEmpresaDashboard(usuarioId: number | undefined, token: string) {
+export function useEmpresaDashboard(usuarioId: number | undefined) {
   const [seccion, setSeccion] = useState<SeccionEmpresa>(null);
 
   const [servicios, setServicios] = useState<Servicio[]>([]);
@@ -72,7 +72,7 @@ export function useEmpresaDashboard(usuarioId: number | undefined, token: string
     if (!usuarioId) return;
 
     try {
-      const datos = await listServiciosRequest(usuarioId, token);
+      const datos = await listServiciosRequest(usuarioId);
       setServicios(datos);
     } catch (error) {
       setMensaje(mensajeDeError(error, 'No se pudieron cargar los servicios'));
@@ -81,7 +81,7 @@ export function useEmpresaDashboard(usuarioId: number | undefined, token: string
 
   async function cargarCategorias() {
     try {
-      const datos = await listCategoriasRequest(token);
+      const datos = await listCategoriasRequest();
       setCategorias(datos);
     } catch {
       setCategorias([]);
@@ -92,7 +92,7 @@ export function useEmpresaDashboard(usuarioId: number | undefined, token: string
     if (!usuarioId) return;
 
     try {
-      const planDelUsuario = await getUsuarioPlanRequest(usuarioId, token);
+      const planDelUsuario = await getUsuarioPlanRequest(usuarioId);
       setPlan(planDelUsuario);
     } catch {
       setPlan('gratis');
@@ -138,7 +138,7 @@ export function useEmpresaDashboard(usuarioId: number | undefined, token: string
 
     async function confirmarPago(idUsuario: number, idDelPago: string) {
       try {
-        await confirmarPlanProRequest(idUsuario, idDelPago, token);
+        await confirmarPlanProRequest(idUsuario, idDelPago);
         setPlan('pro');
         setMensajePago({
           tipo: 'exito',
@@ -220,9 +220,9 @@ export function useEmpresaDashboard(usuarioId: number | undefined, token: string
 
     try {
       if (servicioEditando) {
-        await updateServicioRequest(servicioEditando.id, usuarioId, datos, token);
+        await updateServicioRequest(servicioEditando.id, usuarioId, datos);
       } else {
-        await createServicioRequest(usuarioId, datos, token);
+        await createServicioRequest(usuarioId, datos);
       }
       await cargarServicios();
       setFormServicioVisible(false);
@@ -239,7 +239,7 @@ export function useEmpresaDashboard(usuarioId: number | undefined, token: string
     setCreandoPagoPro(true);
     setMensajePago(null);
     try {
-      const checkout = await crearCheckoutPlanProRequest(usuarioId, token);
+      const checkout = await crearCheckoutPlanProRequest(usuarioId);
       const urlDePago = checkout.sandboxInitPoint ?? checkout.initPoint;
       window.location.assign(urlDePago);
     } catch (error) {
@@ -258,7 +258,7 @@ export function useEmpresaDashboard(usuarioId: number | undefined, token: string
     if (!window.confirm('Seguro que queres borrar el servicio ' + servicio.nombre + '?')) return;
 
     try {
-      await deleteServicioRequest(servicio.id, usuarioId, token);
+      await deleteServicioRequest(servicio.id, usuarioId);
       await cargarServicios();
     } catch (error) {
       setMensaje(mensajeDeError(error, 'No se pudo borrar el servicio'));

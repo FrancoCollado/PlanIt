@@ -15,8 +15,8 @@ type FormCategoria = {
 
 const categoriaVacia: FormCategoria = { nombre: '', descripcion: '', eventoId: 0 };
 
-async function cargarCategoria(id: number, token: string): Promise<FormCategoria> {
-  const categoria = await getCategoriaRequest(id, token);
+async function cargarCategoria(id: number): Promise<FormCategoria> {
+  const categoria = await getCategoriaRequest(id);
   return {
     nombre: categoria.nombre,
     descripcion: categoria.descripcion ?? '',
@@ -24,18 +24,18 @@ async function cargarCategoria(id: number, token: string): Promise<FormCategoria
   };
 }
 
-export default function FormularioCategoria({ token }: { token: string }) {
-  const eventos = useListado(listEventosRequest, token, 'No se pudieron cargar los eventos');
+export default function FormularioCategoria() {
+  const eventos = useListado(listEventosRequest, 'No se pudieron cargar los eventos');
 
   async function guardar(form: FormCategoria, id?: number) {
     if (!form.eventoId) {
       throw new Error('Tenes que elegir un evento');
     }
-    return id ? updateCategoriaRequest(id, form, token) : createCategoriaRequest(form, token);
+    return id ? updateCategoriaRequest(id, form) : createCategoriaRequest(form);
   }
 
   const { form, setForm, mensaje, editando, enviar, cancelar } =
-    useFormularioEdicion(categoriaVacia, cargarCategoria, guardar, token, '/categorias');
+    useFormularioEdicion(categoriaVacia, cargarCategoria, guardar, '/categorias');
 
   const error = mensaje || eventos.mensaje;
 

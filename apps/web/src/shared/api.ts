@@ -1,4 +1,5 @@
 import { API_URL } from '../config/api';
+import { obtenerToken } from './tokenService';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -47,8 +48,9 @@ type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 // Hace la petición al backend y devuelve el JSON de la respuesta.
 // Si el backend responde con error, tira un ApiError con el mensaje que mandó.
-async function request<T>(metodo: Metodo, path: string, token?: string, body?: unknown): Promise<T> {
+async function request<T>(metodo: Metodo, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};
+  const token = obtenerToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -72,12 +74,12 @@ async function request<T>(metodo: Metodo, path: string, token?: string, body?: u
   return data as T;
 }
 
-export const apiGet = <T>(path: string, token?: string) => request<T>('GET', path, token);
+export const apiGet = <T>(path: string) => request<T>('GET', path);
 
-export const apiPost = <T = void>(path: string, body?: unknown, token?: string) => request<T>('POST', path, token, body);
+export const apiPost = <T = void>(path: string, body?: unknown) => request<T>('POST', path, body);
 
-export const apiPut = <T = void>(path: string, body: unknown, token: string) => request<T>('PUT', path, token, body);
+export const apiPut = <T = void>(path: string, body: unknown) => request<T>('PUT', path, body);
 
-export const apiPatch = <T = void>(path: string, body: unknown, token: string) => request<T>('PATCH', path, token, body);
+export const apiPatch = <T = void>(path: string, body: unknown) => request<T>('PATCH', path, body);
 
-export const apiDelete = (path: string, token: string) => request<void>('DELETE', path, token);
+export const apiDelete = (path: string) => request<void>('DELETE', path);
