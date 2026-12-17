@@ -240,7 +240,9 @@ export function useEmpresaDashboard(usuarioId: number | undefined) {
     setMensajePago(null);
     try {
       const checkout = await crearCheckoutPlanProRequest(usuarioId);
-      const urlDePago = checkout.sandboxInitPoint ?? checkout.initPoint;
+      // Con credenciales de prueba hay que abrir initPoint (www.mercadopago),
+      // no sandbox.mercadopago: ese host es el flujo viejo y el checkout no carga.
+      const urlDePago = checkout.initPoint;
       window.location.assign(urlDePago);
     } catch (error) {
       setMensajePago({
